@@ -63,7 +63,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;back
 
 /* ===== Cabecera ===== */
 .top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-.top-in{max-width:1180px;margin:0 auto;padding:.5rem 1rem;display:flex;align-items:center;gap:1rem}
+.top-in{margin:0 auto;padding:.5rem 1rem;display:flex;align-items:center;gap:1rem}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink)}
 .logo{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--navy);color:#fbbf24;font-size:1.25rem}
 :root[data-theme="dark"] .logo{background:#2b3f86}
@@ -89,8 +89,8 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;back
 }
 
 /* ===== Layout ===== */
-main{max-width:1180px;margin:0 auto;padding:1.2rem 1rem 3rem;min-height:70vh;outline:none}
-.foot{max-width:1180px;margin:0 auto;padding:1rem;color:var(--ink2);font-size:.85rem;border-top:1px solid var(--line)}
+main{margin:0 auto;padding:1.2rem clamp(1rem,3vw,2.5rem) 3rem;min-height:70vh;outline:none}
+.foot{margin:0 auto;padding:1rem clamp(1rem,3vw,2.5rem);color:var(--ink2);font-size:.85rem;border-top:1px solid var(--line)}
 .foot p{margin:.2em 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.25rem;margin:1rem 0}
 .grid{display:grid;gap:1rem}
@@ -344,6 +344,57 @@ select{max-width:100%}
 .toc-sum{cursor:pointer;font-weight:800;color:var(--navy);padding:.2rem .3rem}
 @media (min-width:981px){.toc-sum{display:none}}
 
+/* ===== Ruta guiada ===== */
+.rt-chips{margin-top:.7rem}
+.rt-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin-top:.7rem}
+.rt-badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.15rem;padding:.6rem .4rem;border:1px solid var(--line);border-radius:12px;opacity:.6}
+.rt-badge.on{opacity:1;background:var(--amber-s);border-color:var(--amber)}
+.rt-badge .ic{font-size:1.8rem}
+.rt-badge .t{font-size:.82rem;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rt-m.done{border-top-color:var(--green)}
+.rt-m.locked{opacity:.55;cursor:not-allowed}
+.rt-m.locked:hover{transform:none}
+.rt-dots{display:flex;gap:.4rem;margin:.6rem 0}
+.rt-dot{width:.9rem;height:.9rem;border-radius:50%;background:var(--line)}
+.rt-dot.on{background:var(--green)}
+.rt-intro{background:var(--navy-s);border-color:transparent}
+.rt-card{font-size:1.05rem}
+.rt-q{font-size:1.2rem;font-weight:650;margin:.6rem 0}
+.rt-body{display:grid;gap:.6rem;margin:.8rem 0}
+.rt-opt{text-align:left;font:inherit;padding:.8rem 1rem;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
+.rt-opt:hover:not(:disabled){border-color:var(--navy)}
+.rt-opt.good{border-color:var(--green);background:var(--green-s)}
+.rt-opt.bad{border-color:var(--red);background:var(--red-s);animation:rtshake .3s}
+.rt-opt:disabled{cursor:default}
+@keyframes rtshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.rt-fb{margin:.6rem 0;padding:.1rem 0}
+.rt-fb.ok,.rt-fb.no{padding:.7rem 1rem;border-radius:12px}
+.rt-fb.ok{background:var(--green-s);border-left:5px solid var(--green)}
+.rt-fb.no{background:var(--red-s);border-left:5px solid var(--red)}
+.rt-num{font:inherit;padding:.7rem;border:2px solid var(--line);border-radius:12px;width:12rem;background:var(--card);color:var(--ink)}
+.rt-unit{font-weight:700;min-width:1.5rem}
+.rt-seq{margin:.4rem 0;padding-left:1.6rem}
+.rt-seq li{background:var(--green-s);border-radius:8px;padding:.4rem .7rem;margin:.3rem 0}
+.rt-chips2{display:grid;gap:.5rem}
+.rt-big{font-size:3.5rem;line-height:1}
+.rt-newbadges{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:.6rem 0}
+.rt-prac{text-align:left;margin:1rem auto;max-width:40rem}
+.rt-end{margin-top:1rem}
+.linklike{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.confetti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:200}
+@media print{.confetti{display:none!important}}
+/* ===== Sello ===== */
+.seal{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.seal-btn{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:34px;font-size:1.1rem;cursor:pointer;color:var(--ink2);line-height:1}
+.seal-btn:hover{background:var(--navy-s)}
+.seal-ov{position:fixed;inset:0;background:rgba(10,15,30,.6);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:300}
+.seal-ov[hidden]{display:none}
+.seal-box{background:var(--card);color:var(--ink);border-radius:16px;max-width:36rem;width:100%;padding:1.4rem 1.5rem;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
+.seal-box h2{margin:.2rem 0 .6rem}
+.seal-box blockquote{margin:.8rem 0;padding:.4rem 1rem;border-left:4px solid var(--navy);color:var(--ink2)}
+.seal-box blockquote cite{display:block;font-size:.85rem;margin-top:.3rem;font-style:normal;font-weight:700}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -366,7 +417,18 @@ select{max-width:100%}
 <footer class="foot">
   <p>Tecnología 4.º ESO · Unidad 2 · Electrónica analógica y digital. Material de apoyo: lo que se explica en clase es lo prioritario.</p>
   <p class="foot-sm">Tu progreso se guarda <strong>solo en este navegador</strong>. Usa «Mi progreso → Guardar copia» para llevarlo a otro dispositivo.</p>
+  <p class="seal"><button type="button" id="seal-btn" class="seal-btn" aria-label="Abrir la dedicatoria" title="Una inspiración, un don y un servicio">✝</button><span class="foot-sm">Una inspiración, un don y un servicio</span></p>
 </footer>
+<div class="seal-ov" id="seal-ov" hidden role="dialog" aria-modal="true" aria-labelledby="seal-t">
+  <div class="seal-box">
+    <h2 id="seal-t">Una inspiración, un don y un servicio</h2>
+    <div id="seal-ded"></div>
+    <blockquote>«Toda buena dádiva y todo don perfecto es de lo alto, que desciende del Padre de las luces, en el cual no hay mudanza, ni sombra de variación.»<cite>Santiago 1,17 (Reina-Valera 1909)</cite></blockquote>
+    <blockquote>«Cada uno según el don que ha recibido, adminístrelo a los otros, como buenos dispensadores de las diferentes gracias de Dios.»<cite>1 Pedro 4,10 (Reina-Valera 1909)</cite></blockquote>
+    <p class="small muted">Esta web está hecha con inteligencia artificial, pero pensada y desarrollada por su creador, Jesús.</p>
+    <button type="button" class="btn" id="seal-close">Cerrar</button>
+  </div>
+</div>
 <noscript><p style="padding:2rem;font:16px system-ui">Esta página necesita JavaScript para funcionar.</p></noscript>
 <script>
 (function(){
@@ -546,7 +608,8 @@ const DEFAULT_STATE = () => ({
   bk: {},    // banco tipo examen
   ck: {},    // lista de control
   rub: {},   // autoevaluación del taller
-  tr: { n: 0, ok: 0 } // entrenador
+  tr: { n: 0, ok: 0 }, // entrenador
+  rt: { m: {}, bad: {}, streak: 0, best: 0, tot: 0, ok: 0, trap: 0 } // ruta guiada
 });
 let S = DEFAULT_STATE();
 let storageOK = true;
@@ -3495,7 +3558,8 @@ function viewHome() {
     h('h1', null, S.name ? `¡Hola, ${S.name}!` : 'Electrónica analógica y digital'),
     h('p', null, 'Unidad 2 de Tecnología de 4.º ESO. Aquí tienes los apuntes y el cuaderno de prácticas de papel, pero para trabajar con ellos: ejercicios con corrección, simuladores, flashcards, tests y simulacros de examen.'),
     h('div', { class: 'row' },
-      h('a', { class: 'btn', href: '#/apuntes/' + (nextSec || 1) }, nextSec ? (P.sec ? 'Seguir con el apartado ' + nextSec : 'Empezar por el apartado 1') : 'Repasar los apuntes'),
+      h('a', { class: 'btn', href: '#/ruta' }, '🚀 Ruta guiada'),
+      h('a', { class: 'btn sec', href: '#/apuntes/' + (nextSec || 1) }, nextSec ? (P.sec ? 'Seguir con el apartado ' + nextSec : 'Empezar por el apartado 1') : 'Repasar los apuntes'),
       h('a', { class: 'btn sec', href: '#/practicas' }, 'Cuaderno de prácticas'),
       h('a', { class: 'btn sec', href: '#/simulacro' }, 'Simulacro de examen'))));
 
@@ -3507,6 +3571,7 @@ function viewHome() {
   const tile = (cls, ic, t, d, href) => h('a', { class: 'tile ' + cls, href }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ic), h('h3', null, t), h('p', null, d));
   root.append(h('h2', null, 'Qué quieres hacer'),
     h('div', { class: 'grid g3' },
+      tile('o', '🚀', 'Ruta guiada', 'Misiones paso a paso con confeti, rachas e insignias: del condensador al relé.', '#/ruta'),
       tile('', '📘', 'Apuntes', '10 apartados con ejercicios «Hazlo tú» y simuladores integrados.', '#/apuntes'),
       tile('o', '🛠', 'Cuaderno de prácticas', '13 prácticas guiadas con tablas de medidas, gráficas y comprobaciones.', '#/practicas'),
       tile('t', '🔬', 'Laboratorio', 'Simula resistencias, divisores, LED, transistor, puertas y Karnaugh.', '#/lab'),
@@ -3714,6 +3779,7 @@ function viewProgreso() {
       h('td', { class: 'c' }, ans.length ? `${good}/${ans.length}` : '—'),
       h('td', { class: 'c' }, acc == null ? '—' : h('span', { class: 'pill ' + (acc >= 70 ? 'g' : acc >= 50 ? 'o' : 'r') }, acc + ' %'))));
   });
+  { const rr = rtGet(), all = rtAll(); root.append(h('div', { class: 'card' }, h('div', { class: 'row sp' }, h('strong', null, '🚀 Ruta guiada'), h('a', { href: '#/ruta' }, 'Abrir')), h('p', { class: 'small muted' }, all.filter(x => rtDone(x.id)).length + ' de ' + all.length + ' misiones · mejor racha ' + rr.best + ' · ' + Object.keys(rr.bad).length + ' insignias'))); }
   root.append(h('h2', null, 'Por apartados'), h('p', { class: 'small muted' }, 'Los apartados con porcentaje bajo en el test son los que más te conviene repasar.'),
     h('div', { class: 'tw' }, h('table', { class: 'tc' }, h('thead', null, h('tr', null, ['Apartado', 'Estudiado', 'Ejercicios', 'Test', '% acierto'].map(x => h('th', null, x)))), tb)));
   root.append(h('p', null, 'Entrenador: ', h('strong', null, S.tr.n ? `${S.tr.ok} bien de ${S.tr.n}` : 'sin intentos'), ' · Simulacros: ', h('strong', null, String(P.sims)), P.sims ? ' · mejor nota ' : '', P.sims ? h('strong', null, fnum(P.best, 1)) : ''));
@@ -3748,8 +3814,479 @@ function viewNotFound() {
 const leaveFns = [];
 function onLeave(f) { leaveFns.push(f); }
 
+/* ===== Ruta guiada: misiones con confeti, rachas e insignias ===== */
+const BADGES = {
+  primera: ['⭐', 'Primera misión', 'Completa tu primera misión.'],
+  racha5: ['🔥', 'Racha de 5', '5 aciertos seguidos.'],
+  racha10: ['⚡', 'Racha de 10', '10 aciertos seguidos.'],
+  perfecta: ['🎯', 'Misión perfecta', 'Completa una misión sin ningún fallo.'],
+  trampa: ['🕵️', 'Cazatrampas', 'Acierta 5 preguntas trampa a la primera.'],
+  n1: ['🧱', 'Cimientos', 'Completa el nivel 1.'],
+  n2: ['🔌', 'Maestro del transistor', 'Completa el nivel 2.'],
+  n3: ['💡', 'Electricista del aula', 'Completa el nivel 3 y el prototipo.']
+};
+
+const RUTA = [
+  {
+    id: 'n1', n: 1, ic: '🧱', title: 'Nivel 1 · Cimientos', badge: 'n1',
+    sub: 'Condensador, temporizador RC y LED con su resistencia.',
+    missions: [
+      {
+        id: 'm1', ic: '🔋', title: 'Cargar y descargar', sec: 3, pr: { n: 5, txt: 'Práctica 5: carga de un condensador' },
+        intro: 'Un condensador almacena carga eléctrica. Mientras se carga deja pasar corriente; cuando está cargado, la corta.',
+        qs: [
+          { t: 'mc', q: '¿Qué hace un condensador?', o: ['Almacena carga eléctrica', 'Amplifica la corriente', 'Convierte la corriente alterna en continua', 'Limita la corriente como una resistencia'], why: 'Almacena carga eléctrica y su capacidad se mide en faradios (F).', hint: 'Piensa en algo parecido a una pequeña batería que se llena y se vacía.' },
+          { t: 'tf', trap: true, q: 'Cuando el condensador ya está completamente cargado, sigue dejando pasar corriente por el circuito.', a: false, why: 'Una vez cargado impide el paso de corriente: se comporta como un circuito abierto.', hint: 'Cuando está lleno ya no puede «tragar» más carga.' },
+          { t: 'mc', q: 'Mientras el condensador se está cargando, se comporta como…', o: ['un cortocircuito: deja pasar corriente', 'un circuito abierto', 'un diodo', 'una bobina'], why: 'Mientras se carga deja pasar corriente; cuando termina de cargarse, no.', hint: 'Al principio está vacío y admite carga con facilidad.' },
+          { t: 'tf', trap: true, q: 'Un condensador electrolítico se puede montar al revés: solo funcionará un poco peor.', a: false, why: 'Los electrolíticos tienen un terminal + y otro –. Montados al revés pueden estallar.', hint: 'Mira si tiene polaridad (terminal + y –).' },
+          { t: 'mc', q: '1 µF equivale a…', o: ['0,000001 F', '0,001 F', '0,0001 F', '1 000 F'], why: '1 µF = 10⁻⁶ F = 0,000001 F. Para calcular τ hay que pasar los µF a faradios.', hint: 'µ significa «millonésima».' }
+        ]
+      },
+      {
+        id: 'm2', ic: '⏱️', title: 'El temporizador RC', sec: 3, pr: { n: 5, txt: 'Práctica 5: carga de un condensador' },
+        intro: 'La constante de tiempo τ = R · C (en ohmios y faradios) te dice cuánto tarda en cargarse. A los 5τ se considera cargado del todo.',
+        qs: [
+          { t: 'mc', q: 'La constante de tiempo de un circuito RC se calcula como…', o: ['τ = R · C', 'τ = R / C', 'τ = C / R', 'τ = R + C'], why: 'τ = R · C: resistencia en ohmios por capacidad en faradios, y sale en segundos.', hint: 'Es un producto.' },
+          { t: 'num', q: 'En la práctica 5 usas R = 10 kΩ y C = 1000 µF. ¿Cuánto vale τ, en segundos?', a: 10, tol: 0.02, unit: 's', hint: 'Pasa a ohmios y a faradios: 10 000 Ω y 0,001 F.', sol: 'τ = 10 000 · 0,001 = 10 s.' },
+          { t: 'num', q: 'Con ese τ, ¿cuánto tarda en cargarse del todo (5τ), en segundos?', a: 50, tol: 0.02, unit: 's', hint: 'Multiplica τ por 5.', sol: '5τ = 5 · 10 = 50 s.' },
+          { t: 'mc', q: 'Quieres que el condensador tarde MÁS en cargarse. ¿Qué haces?', o: ['Aumentar R o aumentar C', 'Disminuir R', 'Disminuir C', 'Quitar la resistencia'], why: 'τ = R · C: si R o C aumentan, τ aumenta y tarda más en cargarse.', hint: 'τ es proporcional a R y a C.' },
+          { t: 'tf', trap: true, q: 'Pasado un tiempo τ el condensador ya está completamente cargado.', a: false, why: 'En un tiempo τ se ha cargado aproximadamente el 63 %. La carga completa necesita unos 5τ.', hint: 'Fíjate en el número que multiplica a τ para la carga completa.' },
+          { t: 'order', q: 'Ordena lo que ocurre al cerrar el interruptor en el circuito RC:', items: ['Se cierra el interruptor', 'La corriente carga el condensador a través de R', 'La tensión del condensador sube poco a poco', 'Tras unos 5τ está cargado y deja de pasar corriente'], why: 'Primero circula corriente que carga el condensador; su tensión sube poco a poco y al final deja de pasar corriente.' }
+        ]
+      },
+      {
+        id: 'm3', ic: '💡', title: 'LED y diodo: no te pases', sec: 4, pr: { n: 2, txt: 'Práctica 2: LED + resistencia + interruptor' },
+        intro: 'El diodo solo deja pasar la corriente en un sentido. El LED emite luz en directa y necesita siempre una resistencia en serie: R = (V fuente − V LED) / I.',
+        qs: [
+          { t: 'mc', q: 'Un diodo conduce cuando…', o: ['el ánodo se conecta al + y el cátodo al –', 'el ánodo se conecta al – y el cátodo al +', 'se conecta en paralelo con otro diodo', 'se calienta'], why: 'Es la polarización directa: ánodo al + y cátodo al –.', hint: 'La corriente va del ánodo al cátodo.' },
+          { t: 'tf', trap: true, q: 'Si conectas un LED directamente a una pila de 9 V brillará más y no le pasará nada.', a: false, why: 'Sin resistencia en serie la corriente no está limitada y el LED se funde.', hint: '¿Quién limita la corriente si no hay resistencia?' },
+          { t: 'num', q: 'LED azul (3,4 V) con una fuente de 5 V y una corriente de 15 mA. ¿Qué resistencia sale, en Ω?', a: 106.7, tol: 0.03, unit: 'Ω', hint: 'R = (V fuente − V LED) / I, con la intensidad en amperios (15 mA = 0,015 A).', sol: 'R = (5 − 3,4) / 0,015 = 106,7 Ω.' },
+          { t: 'mc', q: 'Esa resistencia sale 106,7 Ω. De los valores comerciales 100, 220, 330 y 470 Ω, ¿cuál eliges?', o: ['220 Ω', '100 Ω', '470 Ω', '33 Ω'], why: 'Se toma el valor comercial superior: 220 Ω. Así la corriente queda por debajo de la prevista.', hint: 'Se redondea al valor comercial superior.' },
+          { t: 'mc', q: 'En un LED, la pata larga es…', o: ['el ánodo (+)', 'el cátodo (–)', 'la masa', 'la que lleva la resistencia siempre'], why: 'La pata larga es el ánodo (+); la corta, el cátodo (–).', hint: 'La larga es la positiva.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'n2', n: 2, ic: '🔌', title: 'Nivel 2 · El transistor', badge: 'n2',
+    sub: 'Patillas, corte y saturación, resistencia de base, motor con diodo y Darlington.',
+    missions: [
+      {
+        id: 'm4', ic: '🦵', title: 'Las tres patas', sec: 5, pr: { n: 6, txt: 'Práctica 6: el transistor como interruptor' },
+        intro: 'Un transistor NPN tiene base (B), colector (C) y emisor (E). Con una corriente pequeña en la base controlas una corriente grande: IC = β · IB e IE = IC + IB.',
+        qs: [
+          { t: 'mc', q: 'En un transistor NPN, la corriente de control (pequeña) entra por…', o: ['la base', 'el colector', 'el emisor', 'ninguna pata'], why: 'Base: entra la corriente de control (pequeña). Colector: entra la de carga (grande). Emisor: sale la corriente total.', hint: 'La pata de control es la que controla a las otras dos.' },
+          { t: 'mc', q: 'La corriente de la carga (la grande) entra por…', o: ['el colector', 'la base', 'el emisor', 'la masa'], why: 'La carga entra por el colector y sale por el emisor junto con la de la base.', hint: 'Es la pata a la que se conecta la carga.' },
+          { t: 'tf', trap: true, q: 'Por la base de un transistor circula la corriente grande de la carga.', a: false, why: 'Por la base entra la corriente pequeña de control. La grande circula por colector y emisor.', hint: 'La base es la pata «delicada».' },
+          { t: 'num', q: 'Un transistor tiene β = 100 y recibe IB = 0,3 mA. ¿Cuánto vale IC, en mA?', a: 30, tol: 0.02, unit: 'mA', hint: 'IC = β · IB.', sol: 'IC = 100 · 0,3 = 30 mA.' },
+          { t: 'num', q: 'Con IC = 30 mA e IB = 0,3 mA, ¿cuánto vale IE, en mA?', a: 30.3, tol: 0.01, unit: 'mA', hint: 'Por el emisor sale la suma de las dos corrientes.', sol: 'IE = IC + IB = 30 + 0,3 = 30,3 mA.' },
+          { t: 'mc', q: 'En un transistor NPN el emisor suele conectarse a…', o: ['masa', '+5 V', 'la base', 'la salida'], why: 'Por el emisor sale la corriente total hacia masa.', hint: 'La corriente termina en el negativo.' }
+        ]
+      },
+      {
+        id: 'm5', ic: '🔀', title: 'Interruptor: corte y saturación', sec: 5, pr: { n: 6, txt: 'Práctica 6: el transistor como interruptor' },
+        intro: 'Como interruptor, el transistor tiene dos estados: corte (IB = 0, interruptor abierto) y saturación (IB suficiente, interruptor cerrado). Regla práctica: IB = IC / 10 y RB = (V − 0,7) / IB.',
+        qs: [
+          { t: 'mc', q: 'Un transistor en corte equivale a…', o: ['un interruptor abierto', 'un interruptor cerrado', 'un amplificador', 'un cortocircuito'], why: 'En corte IB = 0 y no circula corriente entre colector y emisor.', hint: 'Sin corriente de base no pasa nada.' },
+          { t: 'mc', q: 'Un transistor en saturación equivale a…', o: ['un interruptor cerrado', 'un interruptor abierto', 'un amplificador', 'una resistencia muy grande'], why: 'En saturación la corriente de colector es máxima: interruptor cerrado.', hint: 'La carga se enciende del todo.' },
+          { t: 'tf', trap: true, q: 'Para que un transistor encienda un LED basta con que la corriente de base sea IB = 0.', a: false, why: 'Con IB = 0 el transistor está en corte y el LED no se enciende. Hace falta corriente en la base.', hint: 'IB = 0 es el estado de corte.' },
+          { t: 'mc', q: 'La regla práctica para saturar un transistor es tomar…', o: ['IB = IC / 10', 'IB = IC · 10', 'IB = IC', 'IB = β'], why: 'Así la base recibe corriente de sobra y satura con seguridad.', hint: 'La base necesita mucha menos corriente que el colector.' },
+          { t: 'num', q: 'Un LED con transistor necesita IC = 10 mA. Con IB = IC / 10, ¿cuánto vale IB, en mA?', a: 1, tol: 0.02, unit: 'mA', hint: 'Divide entre 10.', sol: 'IB = 10 / 10 = 1 mA.' },
+          { t: 'num', q: 'Con 5 V y VBE = 0,7 V, ¿qué resistencia de base RB necesitas para ese IB = 1 mA, en Ω?', a: 4300, tol: 0.03, unit: 'Ω', hint: 'RB = (V − 0,7) / IB, con IB en amperios (1 mA = 0,001 A).', sol: 'RB = (5 − 0,7) / 0,001 = 4 300 Ω. Un valor comercial cercano es 4,7 kΩ, el de la práctica 6.' }
+        ]
+      },
+      {
+        id: 'm6', ic: '⚙️', title: 'Motor, diodo y Darlington', sec: 5, pr: { n: 7, txt: 'Práctica 7: motor controlado por transistor' },
+        intro: 'Un motor es una carga inductiva: al apagarse produce un pico de tensión. Se protege con un diodo en paralelo y en inversa. Dos transistores en Darlington multiplican sus ganancias.',
+        qs: [
+          { t: 'mc', q: 'Un motor es una carga inductiva. Al apagarse produce…', o: ['un pico de tensión que puede dañar el transistor', 'una caída de tensión a 0 V', 'una subida de la ganancia', 'un LED encendido'], why: 'Al apagarse produce un pico de tensión que puede dañar el transistor.', hint: 'Por eso hace falta un diodo de protección.' },
+          { t: 'mc', q: 'El diodo de protección del motor se coloca…', o: ['en paralelo con el motor y en inversa (cátodo hacia el +)', 'en serie con el motor y en directa', 'entre la base y el emisor', 'en paralelo con el motor y en directa'], why: 'Va en paralelo y en inversa (cátodo hacia el +) para absorber el pico.', hint: 'Normalmente no conduce; solo actúa cuando aparece el pico.' },
+          { t: 'tf', trap: true, q: 'El diodo del motor se pone en serie para que toda la corriente pase por él.', a: false, why: 'Va en paralelo con el motor y en inversa. En serie impediría el funcionamiento normal.', hint: 'En paralelo, y en inversa.' },
+          { t: 'num', q: 'Dos transistores en Darlington tienen β1 = 80 y β2 = 50. ¿Cuál es la ganancia total?', a: 4000, tol: 0.01, unit: '', hint: 'La ganancia total es el producto.', sol: 'β = β1 · β2 = 80 · 50 = 4 000.' },
+          { t: 'order', q: 'Ordena lo que ocurre cuando se apaga el motor:', items: ['Se apaga el motor', 'El motor (carga inductiva) produce un pico de tensión', 'El diodo en paralelo absorbe el pico', 'El transistor no sufre daño'], why: 'El pico de tensión aparece al apagar la carga inductiva y el diodo lo absorbe antes de que dañe al transistor.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'n3', n: 3, ic: '💡', title: 'Nivel 3 · Relé y prototipo', badge: 'n3',
+    sub: 'El relé, el detector de oscuridad y tu prototipo de luz automática para el aula taller.',
+    missions: [
+      {
+        id: 'm7', ic: '🧲', title: 'El relé: COM, NC y NO', sec: 6, pr: { n: 13, txt: 'Práctica 13: reto final del aula taller' },
+        intro: 'Un relé es un interruptor accionado por un electroimán. Tiene un común (COM), un contacto normalmente cerrado (NC) y otro normalmente abierto (NO).',
+        qs: [
+          { t: 'mc', q: 'Un relé es…', o: ['un interruptor accionado por un electroimán', 'un tipo de condensador', 'un sensor de temperatura', 'un amplificador de audio'], why: 'Cuando circula corriente por la bobina, atrae una pieza móvil que cambia los contactos.', hint: 'Lleva una bobina que se convierte en imán.' },
+          { t: 'mc', q: 'El contacto NC está conectado al común…', o: ['cuando el relé está en reposo', 'cuando el relé está activo', 'nunca', 'solo si hay un diodo'], why: 'NC = normalmente cerrado: conectado al común en reposo.', hint: 'Cerrado cuando no pasa nada.' },
+          { t: 'mc', q: 'El contacto NO está conectado al común…', o: ['cuando el relé está activo (la bobina recibe corriente)', 'cuando el relé está en reposo', 'siempre', 'nunca'], why: 'NO = normalmente abierto: se conecta al común solo cuando el relé está activo.', hint: 'Abierto en reposo.' },
+          { t: 'tf', trap: true, q: 'El relé une eléctricamente el circuito de mando con el de trabajo, para que compartan la corriente.', a: false, why: 'Al contrario: el relé separa eléctricamente el circuito de mando (poca potencia) del de trabajo (más potencia).', hint: 'Su ventaja es que los mantiene separados.' },
+          { t: 'mc', q: 'La bobina del relé también es una carga inductiva. ¿Qué se le añade?', o: ['un diodo en paralelo con la bobina, en inversa', 'una resistencia en serie con el contacto', 'un condensador en la base', 'nada'], why: 'Igual que con el motor: un diodo (como el 1N4007 del ejemplo del horno) en paralelo y en inversa.', hint: 'Lo mismo que le pones a un motor.' },
+          { t: 'mc', q: '¿Qué ventaja tiene usar un relé?', o: ['separa el circuito de mando (poca potencia) del de trabajo (más potencia)', 'no necesita alimentación', 'amplifica señales de audio', 'elimina la necesidad del diodo'], why: 'Así un circuito débil puede controlar uno de mayor potencia sin unirlos eléctricamente.', hint: 'Mando y trabajo no se tocan.' }
+        ]
+      },
+      {
+        id: 'm8', ic: '🌙', title: 'Detector de oscuridad', sec: 6, pr: { n: 8, txt: 'Práctica 8: detector de oscuridad' },
+        intro: 'El LDR y el potenciómetro forman un divisor de tensión que controla la base del transistor. Al oscurecer, la resistencia del LDR sube, sube la tensión de base y el transistor se satura.',
+        qs: [
+          { t: 'mc', q: 'Cuando aumenta la luz que recibe un LDR, su resistencia…', o: ['disminuye', 'aumenta', 'no cambia', 'se hace infinita'], why: 'Más luz → menos resistencia.', hint: 'Más luz, menos resistencia.' },
+          { t: 'order', q: 'Ordena lo que ocurre al oscurecer en el detector de oscuridad:', items: ['Oscurece y la resistencia del LDR sube', 'Sube la tensión en el punto medio del divisor', 'Entra corriente en la base del transistor', 'El transistor se satura', 'El LED se enciende'], why: 'Más oscuridad → más resistencia del LDR → más tensión en el punto medio → corriente de base → saturación → LED encendido.' },
+          { t: 'tf', trap: true, q: 'Con mucha luz el LDR tiene más resistencia, y por eso el LED se apaga.', a: false, why: 'Con mucha luz el LDR tiene menos resistencia. El LED se apaga porque baja la tensión de base.', hint: 'Más luz, menos resistencia.' },
+          { t: 'num', q: 'Divisor con 5 V: arriba un potenciómetro de 10 kΩ y abajo el LDR, que a oscuras vale 20 kΩ. ¿Cuánto vale la tensión en el punto medio, en V?', a: 3.33, tol: 0.02, unit: 'V', hint: 'Vout = Vin · R_LDR / (R_pot + R_LDR). Puedes dejar las resistencias en kΩ.', sol: 'Vout = 5 · 20 / (10 + 20) = 3,33 V.' },
+          { t: 'num', q: 'Con luz el LDR baja a 2 kΩ. ¿Cuánto vale ahora la tensión en el punto medio, en V?', a: 0.83, tol: 0.03, unit: 'V', hint: 'La misma fórmula con R_LDR = 2 kΩ.', sol: 'Vout = 5 · 2 / (10 + 2) = 0,83 V. Baja al aumentar la luz.' },
+          { t: 'mc', q: 'La función del potenciómetro en el detector de oscuridad es…', o: ['regular a qué nivel de luz cambia el estado', 'limitar la corriente del LED', 'proteger al transistor', 'aumentar la ganancia'], why: 'Ajusta el umbral del divisor de tensión.', hint: 'Es lo que ajustas con el destornillador o con el dedo.' },
+          { t: 'mc', q: 'Para convertir el detector de oscuridad en detector de luz hay que…', o: ['intercambiar el LDR y el potenciómetro', 'quitar el transistor', 'invertir el LED', 'cambiar la fuente'], why: 'Así el circuito se activa al aumentar la luz.', hint: 'Cambian de sitio dos componentes.' },
+          { t: 'mc', q: 'Con un NTC en la parte superior del divisor, al subir la temperatura la tensión de base…', o: ['sube y el transistor conduce', 'baja y el transistor se corta', 'no cambia', 'se invierte'], why: 'El NTC baja su resistencia al calentarse y, estando arriba del divisor, sube la tensión de base.', hint: 'NTC: al calentarse, la resistencia baja.' }
+        ]
+      },
+      {
+        id: 'm9', ic: '🚪', title: 'Prototipo 0: luz automática de acceso', sec: 6, pr: { n: 13, txt: 'Práctica 13: reto final del aula taller' },
+        intro: 'Primer paso de tu reto «Acceso inteligente al aula taller»: una luz que se enciende sola al oscurecer en la entrada. Sensor (LDR + potenciómetro) → control (transistor) → salida (relé y lámpara o LED).',
+        qs: [
+          { t: 'mc', q: 'En tu prototipo, el LDR y el potenciómetro son el bloque de…', o: ['entrada (sensor)', 'proceso (control)', 'salida (actuador)', 'alimentación'], why: 'Captan una magnitud del entorno (la luz): entrada.', hint: 'Captan la luz.' },
+          { t: 'mc', q: 'El transistor (o el Darlington) hace de…', o: ['proceso (control)', 'entrada (sensor)', 'salida (actuador)', 'protección'], why: 'Decide cuándo se activa el relé: es el bloque de proceso.', hint: 'Toma la decisión.' },
+          { t: 'mc', q: 'La lámpara o el LED de aviso es…', o: ['salida (actuador)', 'entrada (sensor)', 'proceso (control)', 'alimentación'], why: 'Actúa sobre el entorno: es un actuador.', hint: 'Es lo que «hace algo».' },
+          { t: 'num', q: 'La bobina del relé de tu prototipo necesita 45 mA (IC). Con 5 V, VBE = 0,7 V e IB = IC / 10, ¿qué resistencia de base RB sale, en Ω?', a: 955.6, tol: 0.03, unit: 'Ω', hint: 'IB = 45 / 10 = 4,5 mA = 0,0045 A. Después RB = (V − 0,7) / IB.', sol: 'IB = 4,5 mA; RB = (5 − 0,7) / 0,0045 = 956 Ω. Un valor comercial cercano es 1 kΩ.' },
+          { t: 'mc', q: '¿Por qué conviene usar un relé en lugar de conectar la luz directamente al transistor?', o: ['separa el circuito de mando (poca potencia) del de trabajo (más potencia)', 'porque el transistor no puede actuar como interruptor', 'para poder quitar el LDR', 'para no necesitar fuente'], why: 'El relé separa eléctricamente el circuito de mando del de trabajo y permite controlar cargas de más potencia.', hint: 'Mando y trabajo, separados.' },
+          { t: 'mc', q: 'Tu prototipo debe llevar un diodo…', o: ['en paralelo con la bobina del relé, en inversa', 'en serie con el LDR', 'entre COM y NC', 'ninguno, el relé no lo necesita'], why: 'La bobina del relé es una carga inductiva: necesita el diodo de protección en paralelo y en inversa.', hint: 'Como con el motor.' }
+        ]
+      }
+    ]
+  }
+];
+
+let rtOpenAll = false; // solo para el profesor y solo durante la visita
+const RT_OK = ['¡Eso es!', '¡Bien!', '¡Exacto!', '¡Muy bien!', '¡Así se hace!', '¡Perfecto!'];
+const RT_BAD = ['Casi. Inténtalo otra vez.', 'Aún no. Mira la pista.', 'No es esa. ¡Otra vez!'];
+
+function rtGet() {
+  if (!S.rt || typeof S.rt !== 'object' || Array.isArray(S.rt)) S.rt = {};
+  const r = S.rt;
+  ['m', 'bad'].forEach(k => { if (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k])) r[k] = {}; });
+  ['streak', 'best', 'tot', 'ok', 'trap'].forEach(k => { if (typeof r[k] !== 'number' || !isFinite(r[k]) || r[k] < 0) r[k] = 0; });
+  return r;
+}
+function rtMis(id) {
+  const r = rtGet();
+  if (!r.m[id] || typeof r.m[id] !== 'object' || Array.isArray(r.m[id])) r.m[id] = {};
+  const m = r.m[id];
+  if (!m.q || typeof m.q !== 'object' || Array.isArray(m.q)) m.q = {};
+  if (typeof m.err !== 'number' || !isFinite(m.err)) m.err = 0;
+  return m;
+}
+const rtAll = () => RUTA.flatMap(l => l.missions.map(m => Object.assign({ lvl: l }, m)));
+const rtDone = id => !!rtMis(id).done;
+function rtUnlocked(id) {
+  if (rtOpenAll) return true;
+  const all = rtAll(), i = all.findIndex(m => m.id === id);
+  if (i < 0) return false;
+  return i === 0 || rtDone(all[i - 1].id);
+}
+function rtSolved(m) { const st = rtMis(m.id); return m.qs.filter((_, i) => st.q[i] && st.q[i].ok).length; }
+function rtBadge(id) {
+  const r = rtGet();
+  if (r.bad[id] || !BADGES[id]) return false;
+  r.bad[id] = new Date().toISOString().slice(0, 10);
+  return true;
+}
+function rtShuffle(a) {
+  const x = a.slice();
+  for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
+  return x;
+}
+
+/* ---- Confeti (se desactiva si el sistema pide menos movimiento) ---- */
+function confetti(cx, cy, n, spread) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'confetti';
+  cv.setAttribute('aria-hidden', 'true');
+  const W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  document.body.append(cv);
+  const cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6'];
+  const P = Array.from({ length: n }, () => {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * spread, v = 6 + Math.random() * 9;
+    return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, c: cols[Math.floor(Math.random() * cols.length)] };
+  });
+  let t0 = null;
+  const DUR = 2200;
+  function frame(t) {
+    if (t0 === null) t0 = t;
+    const dt = t - t0;
+    ctx.clearRect(0, 0, W, H);
+    P.forEach(p => {
+      p.vy += 0.28; p.vx *= 0.992; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, 1 - dt / DUR);
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+    if (dt < DUR) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
+}
+function confettiAt(el, n) {
+  const b = el.getBoundingClientRect();
+  confetti(b.left + b.width / 2, b.top + b.height / 2, n || 40, 1.9);
+}
+function confettiBig() {
+  const W = window.innerWidth, H = window.innerHeight;
+  confetti(W * 0.15, H * 0.9, 120, 1.3);
+  confetti(W * 0.85, H * 0.9, 120, 1.3);
+  confetti(W * 0.5, H * 0.6, 100, 2.6);
+}
+
+/* ---- Vista general de la ruta ---- */
+function viewRuta() {
+  const r = rtGet();
+  const all = rtAll();
+  const nDone = all.filter(m => rtDone(m.id)).length;
+  const root = h('div', { class: 'rt' });
+  root.append(h('section', { class: 'hero' },
+    h('h1', null, '🚀 Ruta guiada: del condensador al relé'),
+    h('p', null, 'Misiones cortas, paso a paso. Cada pregunta tiene pista y explicación; no pasa nada por fallar, así se aprende. Cada misión se abre al terminar la anterior.'),
+    bar(pcOf(nDone, all.length)),
+    h('div', { class: 'row rt-chips' },
+      h('span', { class: 'pill g' }, nDone + ' / ' + all.length + ' misiones'),
+      h('span', { class: 'pill o' }, '🔥 Racha: ' + r.streak),
+      h('span', { class: 'pill' }, '🏆 Mejor racha: ' + r.best),
+      h('span', { class: 'pill' }, '✅ Aciertos: ' + r.ok + ' de ' + r.tot))));
+
+  const got = Object.keys(BADGES).filter(k => r.bad[k]).length;
+  const bd = h('div', { class: 'rt-badges' });
+  Object.keys(BADGES).forEach(k => {
+    const [ic, nm, ds] = BADGES[k], has = !!r.bad[k];
+    bd.append(h('div', { class: 'rt-badge' + (has ? ' on' : ''), title: ds }, h('span', { class: 'ic', 'aria-hidden': 'true' }, has ? ic : '🔒'), h('span', { class: 't' }, nm), h('span', { class: 'sr' }, has ? ' (conseguida)' : ' (pendiente): ' + ds)));
+  });
+  root.append(h('div', { class: 'card' }, h('div', { class: 'row sp' }, h('strong', null, 'Insignias'), h('span', { class: 'pill' }, got + ' / ' + Object.keys(BADGES).length)), bd));
+
+  RUTA.forEach(l => {
+    const ld = l.missions.every(m => rtDone(m.id));
+    root.append(h('h2', null, l.ic + ' ' + l.title.replace(/^Nivel \d · /, 'Nivel ' + l.n + ' · '), ' ', ld ? h('span', { class: 'pill g' }, '✔ completado') : null));
+    root.append(h('p', { class: 'muted' }, l.sub));
+    const grid = h('div', { class: 'grid g3' });
+    l.missions.forEach(m => {
+      const done = rtDone(m.id), open = rtUnlocked(m.id), n = rtSolved(m);
+      const pill = done ? h('span', { class: 'pill g' }, '✔ completada') : open ? h('span', { class: 'pill o' }, n ? '▶ en curso ' + n + '/' + m.qs.length : '▶ lista') : h('span', { class: 'pill' }, '🔒 bloqueada');
+      const kids = [h('span', { class: 'ic', 'aria-hidden': 'true' }, m.ic), h('h3', null, m.title), h('p', null, m.qs.length + ' preguntas · apuntes del apartado ' + m.sec), pill];
+      if (open) grid.append(h('a', { class: 'tile rt-m' + (done ? ' done' : ''), href: '#/ruta/' + m.id }, kids));
+      else grid.append(h('div', { class: 'tile rt-m locked', 'aria-disabled': 'true' }, kids));
+    });
+    root.append(grid);
+  });
+
+  root.append(h('div', { class: 'card rt-end' },
+    h('strong', null, '🛠 Manos a la obra'),
+    h('p', null, 'Cada misión tiene su práctica en la protoboard. Lleva la ficha impresa y marca cada paso. La última, la práctica 13, es el reto del aula taller.'),
+    h('a', { class: 'btn sec', href: '#/practicas' }, 'Ver el cuaderno de prácticas')));
+  root.append(h('p', { class: 'small muted center' }, h('button', {
+    type: 'button', class: 'linklike', onclick: () => { rtOpenAll = !rtOpenAll; route(); }
+  }, rtOpenAll ? 'Volver al modo normal' : 'Soy el profesor: abrir todas las misiones')));
+  return root;
+}
+
+/* ---- Una misión ---- */
+function viewMision(id) {
+  const m = rtAll().find(x => x.id === id);
+  if (!m) return viewNotFound();
+  if (!rtUnlocked(id)) {
+    return h('div', { class: 'card center' }, h('h1', null, '🔒 Misión bloqueada'), h('p', null, 'Termina la misión anterior para abrir esta.'), h('a', { class: 'btn', href: '#/ruta' }, 'Volver a la ruta'));
+  }
+  const root = h('div', { class: 'rt' });
+  const st = () => rtMis(id);
+  const head = h('div', { class: 'row sp' },
+    h('a', { href: '#/ruta' }, '← Ruta'),
+    h('span', { class: 'pill o', id: 'rt-streak' }, '🔥 Racha: ' + rtGet().streak));
+  const dots = h('div', { class: 'rt-dots', 'aria-hidden': 'true' });
+  const stage = h('div', { class: 'card rt-card' });
+  root.append(head, h('h1', null, m.ic + ' ' + m.title), h('p', { class: 'muted' }, m.lvl.title), dots,
+    h('div', { class: 'card rt-intro' }, h('strong', null, 'Antes de empezar'), h('p', null, m.intro),
+      h('a', { href: '#/apuntes/' + m.sec }, '📘 Apuntes del apartado ' + m.sec)),
+    stage);
+
+  const streakEl = () => { const e = $('#rt-streak'); if (e) e.textContent = '🔥 Racha: ' + rtGet().streak; };
+  function drawDots() {
+    dots.replaceChildren(...m.qs.map((_, i) => h('span', { class: 'rt-dot' + (st().q[i] && st().q[i].ok ? ' on' : '') })));
+  }
+  function nextIndex() { return m.qs.findIndex((_, i) => !(st().q[i] && st().q[i].ok)); }
+
+  function onCorrect(qi, tries, srcEl, revealed) {
+    const r = rtGet(), q = m.qs[qi];
+    r.tot += 1;
+    const msgs = [];
+    if (!revealed) {
+      r.ok += 1; r.streak += 1;
+      if (r.streak > r.best) r.best = r.streak;
+      if (tries === 0 && q.trap) r.trap += 1;
+      if (r.streak >= 5 && rtBadge('racha5')) msgs.push('racha5');
+      if (r.streak >= 10 && rtBadge('racha10')) msgs.push('racha10');
+      if (r.trap >= 5 && rtBadge('trampa')) msgs.push('trampa');
+    } else { r.streak = 0; st().err += 1; }
+    st().q[qi] = { ok: true, first: tries === 0 && !revealed };
+    save(); streakEl(); drawDots();
+    if (srcEl && !revealed) confettiAt(srcEl, 36);
+    announce(msgs);
+  }
+  function onWrong() {
+    const r = rtGet();
+    r.tot += 1; r.streak = 0; st().err += 1;
+    save(); streakEl();
+  }
+  function announce(ids) {
+    ids.forEach(k => { toast('🏅 Insignia: ' + BADGES[k][1]); });
+    if (ids.length) confettiBig();
+  }
+
+  function finish() {
+    const s = st(), r = rtGet(), got = [];
+    const first = !s.done;
+    s.done = true; s.at = new Date().toISOString().slice(0, 10);
+    if (rtBadge('primera')) got.push('primera');
+    if (s.err === 0 && rtBadge('perfecta')) got.push('perfecta');
+    if (m.lvl.missions.every(x => rtDone(x.id)) && rtBadge(m.lvl.badge)) got.push(m.lvl.badge);
+    save();
+    drawDots();
+    stage.replaceChildren();
+    const all = rtAll(), idx = all.findIndex(x => x.id === id), nxt = all[idx + 1];
+    stage.append(h('div', { class: 'center rt-win' },
+      h('div', { class: 'rt-big', 'aria-hidden': 'true' }, '🎉'),
+      h('h2', null, first ? '¡Misión completada!' : 'Misión repasada'),
+      h('p', null, s.err === 0 ? 'Sin ningún fallo. ¡Impecable!' : 'Has cometido ' + s.err + ' fallo' + (s.err === 1 ? '' : 's') + ' por el camino. Es parte de aprender.'),
+      got.length ? h('div', { class: 'rt-newbadges' }, got.map(k => h('span', { class: 'pill g' }, BADGES[k][0] + ' ' + BADGES[k][1]))) : null,
+      h('div', { class: 'card rt-prac' }, h('strong', null, '🛠 Ahora, manos a la obra'), h('p', null, 'Monta el circuito en la protoboard con la ficha impresa.'),
+        h('a', { class: 'btn', href: '#/practicas/' + m.pr.n }, m.pr.txt)),
+      h('div', { class: 'row', style: 'justify-content:center' },
+        nxt ? h('a', { class: 'btn', href: '#/ruta/' + nxt.id }, 'Siguiente misión ▶') : h('a', { class: 'btn', href: '#/ruta' }, 'Ver toda la ruta'),
+        h('a', { class: 'btn sec', href: '#/ruta' }, 'Volver a la ruta'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => { s.q = {}; s.err = 0; save(); renderQ(); } }, '↻ Repetir misión'))));
+    announce(got);
+    if (first) confettiBig();
+  }
+
+  function renderQ() {
+    drawDots();
+    const qi = nextIndex();
+    if (qi < 0) { finish(); return; }
+    const q = m.qs[qi];
+    stage.replaceChildren();
+    let tries = 0, solved = false;
+    const fb = h('div', { class: 'rt-fb', role: 'status', 'aria-live': 'polite' });
+    const body = h('div', { class: 'rt-body' });
+    const nextBtn = h('button', { type: 'button', class: 'btn', onclick: () => renderQ() }, qi === m.qs.length - 1 ? 'Terminar misión ▶' : 'Siguiente ▶');
+    nextBtn.hidden = true;
+    const reveal = h('button', { type: 'button', class: 'btn ghost', hidden: true }, 'Ver la respuesta y seguir');
+    stage.append(
+      h('div', { class: 'row sp' }, h('strong', null, 'Pregunta ' + (qi + 1) + ' de ' + m.qs.length), q.trap ? h('span', { class: 'pill r' }, '🕵️ Pregunta trampa') : null),
+      h('p', { class: 'rt-q' }, q.q), body, fb, h('div', { class: 'row' }, reveal, nextBtn));
+
+    function good(srcEl, extra, revealed) {
+      if (solved) return;
+      solved = true;
+      onCorrect(qi, tries, srcEl, revealed);
+      fb.className = 'rt-fb ok';
+      fb.replaceChildren(h('strong', null, revealed ? 'Esta es la respuesta. ' : RT_OK[Math.floor(Math.random() * RT_OK.length)] + ' '), extra || '', h('p', null, q.why));
+      reveal.hidden = true; nextBtn.hidden = false;
+      try { nextBtn.focus(); } catch (e) { /* ignorar */ }
+    }
+    function bad(extra) {
+      tries += 1; onWrong();
+      fb.className = 'rt-fb no';
+      const hint = tries >= 2 && q.hint ? ' Pista: ' + q.hint : '';
+      fb.replaceChildren(h('strong', null, RT_BAD[Math.min(tries - 1, RT_BAD.length - 1)]), extra ? ' ' + extra : '', hint,
+        h('div', { class: 'small' }, h('a', { href: '#/apuntes/' + m.sec }, '📘 Repásalo en los apuntes (apartado ' + m.sec + ')'), ' · ', h('a', { href: '#/glosario' }, '🔤 Glosario')));
+      if (tries >= 3) reveal.hidden = false;
+    }
+
+    if (q.t === 'mc' || q.t === 'tf') {
+      const opts = q.t === 'tf' ? [{ t: 'Verdadero', ok: q.a === true }, { t: 'Falso', ok: q.a === false }] : rtShuffle(q.o.map((t, i) => ({ t, ok: i === 0 })));
+      const btns = [];
+      opts.forEach(o => {
+        const b = h('button', { type: 'button', class: 'rt-opt' }, o.t);
+        b.addEventListener('click', () => {
+          if (solved) return;
+          if (o.ok) { b.classList.add('good'); btns.forEach(x => { x.disabled = true; }); good(b); }
+          else { b.classList.add('bad'); b.disabled = true; bad(); }
+        });
+        btns.push(b); body.append(b);
+      });
+      reveal.addEventListener('click', () => {
+        const c = btns[opts.findIndex(o => o.ok)];
+        btns.forEach(x => { x.disabled = true; });
+        if (c) c.classList.add('good');
+        good(null, '', true);
+      });
+    } else if (q.t === 'num') {
+      const inp = h('input', { type: 'text', inputmode: 'decimal', class: 'rt-num', placeholder: 'Tu resultado', 'aria-label': 'Tu resultado' });
+      const unit = h('span', { class: 'rt-unit' }, q.unit || '');
+      const go = h('button', { type: 'button', class: 'btn' }, 'Comprobar');
+      const check = () => {
+        if (solved) return;
+        const v = parseFloat(String(inp.value).replace(',', '.').replace(/\s/g, ''));
+        if (!isFinite(v)) { fb.className = 'rt-fb no'; fb.replaceChildren('Escribe un número (puedes usar coma o punto).'); return; }
+        const okv = Math.abs(v - q.a) <= Math.max(Math.abs(q.a) * (q.tol || 0.02), 1e-9);
+        if (okv) { inp.disabled = true; go.disabled = true; good(go, h('p', { class: 'small' }, q.sol || '')); return; }
+        const ratio = v !== 0 ? Math.abs(v / q.a) : 0;
+        const units = [1e3, 1e-3, 1e6, 1e-6].some(k => Math.abs(ratio / k - 1) < 0.05);
+        bad(units ? '¡Ojo con las unidades! Pasa kΩ a Ω, µF a F o mA a A antes de calcular.' : '');
+      };
+      go.addEventListener('click', check);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      body.append(h('div', { class: 'row' }, inp, unit, go));
+      reveal.addEventListener('click', () => {
+        inp.disabled = true; go.disabled = true;
+        good(null, h('p', null, 'Resultado: ' + String(q.a).replace('.', ',') + ' ' + (q.unit || '') + '. ' + (q.sol || '')), true);
+      });
+    } else if (q.t === 'order') {
+      let pool = rtShuffle(q.items);
+      for (let k = 0; k < 5 && pool.every((x, i) => x === q.items[i]); k++) pool = rtShuffle(q.items);
+      let chosen = [];
+      const list = h('ol', { class: 'rt-seq' });
+      const chips = h('div', { class: 'rt-chips2' });
+      const undo = h('button', { type: 'button', class: 'btn ghost' }, '↶ Deshacer');
+      const draw = () => {
+        list.replaceChildren(...chosen.map(t => h('li', null, t)));
+        chips.replaceChildren(...pool.filter(t => !chosen.includes(t)).map(t => {
+          const b = h('button', { type: 'button', class: 'rt-opt' }, t);
+          b.addEventListener('click', () => {
+            if (solved) return;
+            chosen.push(t); draw();
+            if (chosen.length === q.items.length) verify(b);
+          });
+          return b;
+        }));
+        undo.disabled = solved || !chosen.length;
+      };
+      const verify = srcEl => {
+        if (chosen.every((t, i) => t === q.items[i])) { undo.disabled = true; good(list); return; }
+        bad('Ese orden no funciona: piensa qué ocurre primero. Empieza de nuevo.');
+        chosen = []; draw();
+      };
+      undo.addEventListener('click', () => { if (!solved) { chosen.pop(); draw(); } });
+      body.append(h('p', { class: 'small muted' }, 'Toca los pasos en el orden correcto.'), list, chips, undo);
+      draw();
+      reveal.addEventListener('click', () => { chosen = q.items.slice(); chips.replaceChildren(); list.replaceChildren(...chosen.map(t => h('li', null, t))); undo.disabled = true; good(null, '', true); });
+    }
+  }
+  renderQ();
+  return root;
+}
+
+/* ---- Sello de identidad ---- */
+const DEDICATORIA = ``;
+function initSeal() {
+  const btn = $('#seal-btn'), ov = $('#seal-ov'), cl = $('#seal-close'), dd = $('#seal-ded');
+  if (!btn || !ov || !cl || !dd) return;
+  if (DEDICATORIA.trim()) DEDICATORIA.trim().split(/\n\s*\n/).forEach(p => dd.append(h('p', { style: 'white-space:pre-line' }, p)));
+  const open = () => { ov.hidden = false; cl.focus(); };
+  const close = () => { ov.hidden = true; btn.focus(); };
+  btn.addEventListener('click', open);
+  cl.addEventListener('click', close);
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
+}
+
 const NAV = [
-  ['inicio', 'Inicio', []], ['apuntes', 'Apuntes', []], ['practicas', 'Prácticas', []], ['lab', 'Laboratorio', []],
+  ['inicio', 'Inicio', []], ['ruta', 'Ruta guiada', []], ['apuntes', 'Apuntes', []], ['practicas', 'Prácticas', []], ['lab', 'Laboratorio', []],
   ['repaso', 'Repaso', ['flash', 'test', 'entrenador', 'simulacro', 'banco', 'checklist', 'glosario']], ['progreso', 'Mi progreso', []]
 ];
 
@@ -3758,6 +4295,7 @@ function resolveRoute(parts) {
   const num = x => (/^\d{1,2}$/.test(String(x)) ? Number(x) : NaN);
   switch (a) {
     case 'inicio': return { v: viewHome, t: 'Inicio' };
+    case 'ruta': return b ? { v: () => viewMision(String(b)), t: 'Ruta guiada · misión' } : { v: viewRuta, t: 'Ruta guiada' };
     case 'apuntes': return b ? { v: () => viewApuntes(num(b)), t: 'Apuntes · apartado ' + b } : { v: viewApuntesIndex, t: 'Apuntes' };
     case 'practicas':
       if (!b) return { v: viewPracticasIndex, t: 'Cuaderno de prácticas' };
@@ -3813,6 +4351,7 @@ function closeMenu() {
 function init() {
   loadState();
   applyTheme();
+  initSeal();
   const nav = $('#nav');
   NAV.forEach(([r, label]) => nav.append(h('a', { href: '#/' + r, 'data-r': r }, label)));
   $('#btn-theme').addEventListener('click', cycleTheme);
