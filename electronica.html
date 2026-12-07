@@ -4561,7 +4561,7 @@ function viewTaller(exId) {
   let side = null;
   let vb = { x: 0, y: 0, w: 800, h: 400 };
   let A = null; // análisis de redes
-  let msg = '', msgT = 0;
+  let msg = '', msgT = 0, lastTap = { id: null, t: 0 };
   const undoS = [], redoS = [];
   const snap = () => JSON.stringify({ parts: C.parts, wires: C.wires, sym: C.sym });
   function pushUndo(s) { undoS.push(s || snap()); if (undoS.length > 100) undoS.shift(); redoS.length = 0; }
@@ -4645,6 +4645,10 @@ function viewTaller(exId) {
     return (Math.abs(x - colX(h[0])) <= rad && Math.abs(y - rowY(h[1])) <= rad) ? h : null;
   }
   function defaultPins(kind, c, r) {
+    if (tool.tpl) {
+      const r0 = ROWS.indexOf(r);
+      return tool.tpl.offs.map(([dc, dr]) => [c + dc, ROWS[r0 + dr]]);
+    }
     if (kind === 'BTN') return [[c + 2, 'e'], [c + 2, 'f'], [c, 'e'], [c, 'f']];
     if (kind === 'OPTO') return [[c, 'f'], [c + 1, 'f'], [c + 2, 'f'], [c + 2, 'e'], [c + 1, 'e'], [c, 'e']];
     return KIND[kind].off.map(d => [c + d, r]);
@@ -4652,7 +4656,7 @@ function viewTaller(exId) {
   function pinsValid(pins, ex) {
     const um = usedMap(ex), seen = new Set();
     for (const h of pins) {
-      if (!inBoard(h)) return false;
+      if (!h || !inBoard(h)) return false;
       const k = pinKey(h);
       if (um.has(k) || seen.has(k)) return false;
       seen.add(k);
@@ -5017,7 +5021,7 @@ function viewTaller(exId) {
     let s = '';
     C.parts.forEach(p => { s += partBoard(p, { sel: sel && sel.t === 'part' && sel.id === p.id, tags: sel && sel.t === 'part' && sel.id === p.id }); });
     C.wires.forEach(w => { s += wireSvg(w, sel && sel.t === 'wire' && sel.id === w.id); });
-    if (ghost) { const bk = INK; INK = ghost.ok ? '#0f766e' : '#dc2626'; s += `<g opacity=".6" pointer-events="none">${partBoard({ id: 'g', k: ghost.kind, name: ghost.name, val: ghost.val, color: 'rojo', pins: ghost.pins })}</g>`; INK = bk; }
+    if (ghost) { const bk = INK; INK = ghost.ok ? '#0f766e' : '#dc2626'; s += `<g opacity=".6" pointer-events="none">${partBoard({ id: 'g', k: ghost.kind, name: ghost.name, val: ghost.val, color: ghost.color || 'rojo', pins: ghost.pins })}</g>`; INK = bk; }
     if (wireFrom) {
       const [x, y] = xy(wireFrom);
       s += `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
@@ -5098,7 +5102,7 @@ function viewTaller(exId) {
       return;
     }
     if (tool.type === 'place') {
-      box.append(h('span', { class: 'tl-dim' }, 'Colocando «' + KIND[tool.kind].n + '»: pulsa en la protoboard el agujero donde va su primera pata (Esc para cancelar; con Mayús puedes poner varios).'));
+      box.append(h('span', { class: 'tl-dim' }, tool.tpl ? 'Copiando «' + KIND[tool.kind].n + '» con el mismo valor y la misma separación de patas: pulsa el agujero de la primera pata. Sigues copiando hasta pulsar Esc.' : 'Colocando «' + KIND[tool.kind].n + '»: pulsa en la protoboard el agujero donde va su primera pata (Esc para cancelar; con Mayús puedes poner varios).'));
       return;
     }
     if (!sel) {
@@ -5131,6 +5135,7 @@ function viewTaller(exId) {
     if (p.k === 'NPN') box.append(h('span', { class: 'tl-dim' }, 'PN2222: con la cara plana hacia ti, de izquierda a derecha E-B-C.'));
     if (p.k !== 'BTN' && p.k !== 'OPTO') box.append(h('span', { class: 'tl-dim' }, '↔ Arrastra una pata (círculo naranja) para alargarla o acortarla: el componente ocupa lo que tú quieras.'));
     box.append(h('button', { type: 'button', class: 'btn sm sec', onclick: () => rotSel(1) }, '↻ Girar en el esquema'));
+    box.append(h('button', { type: 'button', class: 'btn sm sec', title: 'Ctrl+D', onclick: dupSel }, '⧉ Duplicar componente'));
     box.append(h('button', { type: 'button', class: 'btn sm warn', onclick: delSel }, '🗑 Quitar'));
   }
 
@@ -5162,13 +5167,21 @@ function viewTaller(exId) {
     else C.wires = C.wires.filter(w => w.id !== sel.id);
     sel = null; redraw();
   }
+  function dupSel() {
+    if (!sel || sel.t !== 'part') return;
+    const p = C.parts.find(x => x.id === sel.id); if (!p) return;
+    const r0 = ROWS.indexOf(p.pins[0][1]);
+    const offs = p.pins.map(h => [h[0] - p.pins[0][0], ROWS.indexOf(h[1]) - r0]);
+    setTool('place', p.k, { offs, val: p.val, color: p.color });
+    setStatusMsg('Copia de ' + p.name + ': pulsa donde quieras ponerla (puedes poner varias). Esc para terminar.');
+  }
   function rotSel(d) {
     if (!sel || sel.t !== 'part') return;
     const S = C.sym[sel.id]; if (!S) return;
     pushUndo(); S.r = ((S.r + d) % 4 + 4) % 4; redraw();
   }
-  function setTool(t, kind) {
-    tool = { type: t, kind: kind || null }; wireFrom = null; ghost = null;
+  function setTool(t, kind, tpl) {
+    tool = { type: t, kind: kind || null, tpl: tpl || null }; wireFrom = null; ghost = null;
     if (t !== 'sel') sel = null;
     redraw(true);
     svgBoard.style.cursor = t === 'sel' ? '' : 'crosshair';
@@ -5179,9 +5192,12 @@ function viewTaller(exId) {
     if (!pinsValid(pins)) { setStatusMsg('Ahí no cabe: hay un agujero ocupado o se sale de la placa.'); return false; }
     pushUndo();
     const p = { id: gid('p'), k: kind, name: autoName(kind), pins };
-    const v = defVal(kind); if (v != null) p.val = v;
-    if (kind === 'LED') p.color = 'rojo';
-    if (kind === 'PAD') p.val = 'PUNTO';
+    if (tool.tpl) { if (tool.tpl.val != null) p.val = tool.tpl.val; if (tool.tpl.color) p.color = tool.tpl.color; }
+    else {
+      const v = defVal(kind); if (v != null) p.val = v;
+      if (kind === 'LED') p.color = 'rojo';
+      if (kind === 'PAD') p.val = 'PUNTO';
+    }
     C.parts.push(p);
     sel = { t: 'part', id: p.id };
     return true;
@@ -5284,7 +5300,7 @@ function viewTaller(exId) {
     }
     if (tool.type === 'place') {
       if (!hh) return;
-      if (placeAt(hh)) { if (!e.shiftKey) { tool = { type: 'sel', kind: null }; ghost = null; } redraw(); }
+      if (placeAt(hh)) { if (!e.shiftKey && !tool.tpl) { tool = { type: 'sel', kind: null, tpl: null }; ghost = null; } redraw(); }
       return;
     }
     const t = e.target.closest ? e.target.closest('[data-t]') : null;
@@ -5339,7 +5355,7 @@ function viewTaller(exId) {
     hoverHole = hh;
     if (tool.type === 'place' && hh) {
       const pins = defaultPins(tool.kind, hh[0], hh[1]);
-      ghost = { kind: tool.kind, pins, ok: pinsValid(pins), name: autoName(tool.kind), val: tool.kind === 'PAD' ? 'PUNTO' : defVal(tool.kind) };
+      ghost = { kind: tool.kind, pins, ok: pinsValid(pins), name: autoName(tool.kind), val: tool.tpl ? tool.tpl.val : (tool.kind === 'PAD' ? 'PUNTO' : defVal(tool.kind)), color: tool.tpl ? tool.tpl.color : 'rojo' };
       renderBoard();
     } else if (tool.type === 'place' && ghost) { ghost = null; renderBoard(); }
     else if (tool.type === 'wire' && wireFrom) renderBoard();
@@ -5366,7 +5382,11 @@ function viewTaller(exId) {
     const P = pt(svgSch, e);
     if (t) {
       const id = t.getAttribute('data-id'), S = C.sym[id];
-      sel = { t: 'part', id }; drag = { type: 'sch', id, ox: P.x - S.x, oy: P.y - S.y, pre: snap(), moved: false };
+      const now = Date.now(), dbl = lastTap.id === id && now - lastTap.t < 380;
+      lastTap = { id: dbl ? null : id, t: now };
+      sel = { t: 'part', id };
+      if (dbl) { drag = null; rotSel(1); return; }
+      drag = { type: 'sch', id, ox: P.x - S.x, oy: P.y - S.y, pre: snap(), moved: false };
       renderBoard(); renderSch(); renderProps();
     } else {
       sel = null;
@@ -5407,8 +5427,9 @@ function viewTaller(exId) {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); return; }
     if (e.key === 'Escape') { setTool('sel'); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); dupSel(); return; }
     if (e.key === 'Delete' || e.key === 'Backspace') { if (sel) { e.preventDefault(); delSel(); } return; }
-    if ((e.key === 'r' || e.key === 'R') && sel && sel.t === 'part' && !e.ctrlKey && !e.metaKey) rotSel(1);
+    if ((e.key === 'r' || e.key === 'R') && sel && sel.t === 'part' && !e.ctrlKey && !e.metaKey) rotSel(e.shiftKey ? -1 : 1);
   };
   document.addEventListener('keydown', onKey);
   onLeave(() => document.removeEventListener('keydown', onKey));
@@ -5471,6 +5492,7 @@ function viewTaller(exId) {
   const zbar = h('div', { class: 'tl-zoom' },
     btn('−', () => setZoomB(zoomB / 1.2), 'ghost', 'Alejar la protoboard'), btn('+', () => setZoomB(zoomB * 1.2), 'ghost', 'Acercar la protoboard'), btn('Ajustar', () => { fitBoard(); }, 'ghost'));
   const sbar = h('div', { class: 'tl-zoom' },
+    btn('↺', () => rotSel(-1), 'sec', 'Girar a la izquierda el símbolo seleccionado (Mayús+R)'), btn('↻ Girar', () => rotSel(1), 'sec', 'Girar el símbolo seleccionado (tecla R o doble clic sobre él)'),
     btn('−', () => zoomSch(1.2), 'ghost', 'Alejar el esquema'), btn('+', () => zoomSch(1 / 1.2), 'ghost', 'Acercar el esquema'), btn('Ajustar', fitSch, 'ghost'),
     btn('↻ Reorganizar', () => { pushUndo(); autoLayout(true); redraw(); fitSch(); }, 'ghost', 'Vuelve a colocar los símbolos automáticamente'),
     btn('⬇ SVG', () => { const b = svgSch.viewBox.baseVal; download(fname() + '_esquema.svg', svgText(svgSch, Math.round(b.width), Math.round(b.height), '#ffffff'), 'image/svg+xml'); }, 'ghost', 'Descargar el esquema como imagen'));
@@ -5478,7 +5500,7 @@ function viewTaller(exId) {
   const opBox = h('label', { class: 'tl-f tl-opl', title: 'Hace la placa más tenue para ver mejor los componentes y los cables. Nunca desaparece del todo.' }, h('span', null, 'Opacidad de la placa'), opIn);
   const bar2 = h('div', { class: 'tl-zoom' }, opBox, btn('⬇ SVG', () => download(fname() + '_montaje.svg', svgText(svgBoard, BW, 372, '#ffffff'), 'image/svg+xml'), 'ghost', 'Descargar el montaje como imagen'));
   const panelB = h('section', { class: 'tl-panel', 'aria-label': 'Protoboard' }, h('div', { class: 'tl-ph' }, h('strong', null, '🔌 Protoboard'), h('span', { class: 'tl-dim' }, 'Pasa el ratón por un agujero y se iluminan los que están conectados con él.'), zbar, bar2), el.boardBox);
-  const panelS = h('section', { class: 'tl-panel', 'aria-label': 'Esquema' }, h('div', { class: 'tl-ph' }, h('strong', null, '📐 Esquema automático'), h('span', { class: 'tl-dim' }, 'Arrastra los símbolos para ordenarlos. Rueda = zoom · arrastrar el fondo = mover.'), sbar), el.schBox);
+  const panelS = h('section', { class: 'tl-panel', 'aria-label': 'Esquema' }, h('div', { class: 'tl-ph' }, h('strong', null, '📐 Esquema automático'), h('span', { class: 'tl-dim' }, 'Arrastra los símbolos. Para girar uno: púlsalo y usa ↻ / ↺, la tecla R o doble clic. Rueda = zoom.'), sbar), el.schBox);
   el.main = h('div', { class: 'tl-main' }, panelB, panelS);
   side = (() => { try { const v = localStorage.getItem(KEY + ':side'); if (v != null) return v === '1'; } catch (e) { /* ignorar */ } return window.innerWidth >= 1700; })();
   const sideBtn = btn('', () => { side = !side; try { localStorage.setItem(KEY + ':side', side ? '1' : '0'); } catch (e) { /* ignorar */ } applySide(); }, 'ghost', 'Cambia la disposición de los dos paneles');
@@ -5492,7 +5514,7 @@ function viewTaller(exId) {
         h('li', null, 'Con «Cable» pulsa dos agujeros. Los agujeros de una misma columna (a-e o f-j) y los de los raíles ya están unidos por dentro.'),
         h('li', null, 'El esquema de la derecha se dibuja solo. Arrastra los símbolos para ordenarlo; ↻ gira el símbolo seleccionado (tecla R).'),
         h('li', null, 'Todo se guarda solo en este navegador. «Guardar copia» descarga un archivo para llevártelo o pasarlo a otro ordenador.')),
-      h('p', { class: 'small muted' }, 'Atajos: Supr borra · Esc vuelve a «Mover» · Ctrl+Z deshace · R gira el símbolo. Los dos raíles + están unidos entre sí (los alimenta el módulo de 5 V), y también los dos −. Es un taller para montar y ordenar ideas: no calcula tensiones ni corrientes.')));
+      h('p', { class: 'small muted' }, 'Atajos: R o doble clic sobre un símbolo del esquema lo gira (Mayús+R al revés) · Supr borra · Esc vuelve a «Mover» · Ctrl+Z deshace · Ctrl+D duplica el componente seleccionado (con su valor) · R gira el símbolo. Los dos raíles + están unidos entre sí (los alimenta el módulo de 5 V), y también los dos −. Es un taller para montar y ordenar ideas: no calcula tensiones ni corrientes.')));
 
   const root = h('div', { class: 'tl' },
     h('h1', null, '🛠️ Taller de circuitos'),
@@ -5501,7 +5523,7 @@ function viewTaller(exId) {
   applySide(); applyOp();
 
   /* ---------- arranque ---------- */
-  window.__tl = { nets() { const o = []; A.netT.forEach((l) => o.push(l.map(t => t.p.name + '.' + t.name).sort())); return o; }, get C() { return C; }, analyze: () => (A = analyze()) };
+  window.__tl = { nets() { const o = []; A.netT.forEach((l) => o.push(l.map(t => t.p.name + '.' + t.name).sort())); return o; }, get C() { return C; }, get tool() { return tool; }, analyze: () => (A = analyze()) };
   syncCircuits();
   if (exId) { const ex = TALLER_EJ.find(e => e.id === exId); if (ex) { loadExample(exId); } }
   recompute();
