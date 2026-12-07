@@ -447,6 +447,11 @@ select{max-width:100%}
 .tl-h.on{stroke:#f59e0b;stroke-width:2.2;fill:rgba(245,158,11,.18)}
 .tl-op{width:8rem;accent-color:var(--navy)}
 .tl-opl{flex-direction:row;align-items:center;gap:.4rem}
+.tl-p3{grid-column:1/-1}
+.tl-box3{height:clamp(360px,62vh,720px);background:#131a2e}
+.tl-cv3{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.tl .row{display:flex;gap:.5rem;flex-wrap:wrap}
+@media print{.tl-p3{display:none}}
 </style>
 </head>
 <body>
@@ -4995,6 +5000,126 @@ function viewTaller(exId) {
     return s;
   }
 
+
+  /* ---------- vista 3D (solo lectura; se elige y se gira) ---------- */
+  const v3 = { on: false, yaw: -0.45, pit: 0.95, zoom: 1, cx: BW / 2, cy: 152, labs: true, vals: false };
+  try { v3.on = localStorage.getItem(KEY + ':3d') === '1'; } catch (e) { /* ignorar */ }
+  const cv3 = document.createElement('canvas');
+  cv3.className = 'tl-cv3'; cv3.setAttribute('role', 'img'); cv3.setAttribute('aria-label', 'Vista en 3D de la protoboard con los componentes; se puede girar arrastrando');
+  const g3 = cv3.getContext('2d');
+  const pr3 = (x, y, z) => {
+    x -= v3.cx; y -= v3.cy;
+    const a = Math.cos(v3.yaw), b = Math.sin(v3.yaw), X = x * a - y * b, Y = x * b + y * a;
+    const c = Math.cos(v3.pit), s = Math.sin(v3.pit), Y2 = Y * c - z * s, Z = Y * s + z * c;
+    const k = 1700 / (1700 + 700 - Z) * v3.zoom * cv3.width / 1250;
+    return [cv3.width / 2 + X * k, cv3.height / 2 + Y2 * k + 10, Z, k];
+  };
+  function focus3() {
+    const xs = [], ys = [];
+    C.parts.forEach(p => p.pins.forEach(h => { xs.push(colX(h[0])); }));
+    C.wires.forEach(w => [w.a, w.b].forEach(h => { xs.push(colX(h[0])); }));
+    if (!xs.length) { v3.cx = BW / 2; v3.zoom = 1; return; }
+    const lo = Math.min(...xs), hi = Math.max(...xs);
+    v3.cx = (lo + hi) / 2; v3.cy = 152; v3.zoom = clamp(1500 / (hi - lo + 120), 0.8, 4);
+  }
+  function fit3() {
+    const w = cv3.clientWidth, h = cv3.clientHeight, r = window.devicePixelRatio || 1;
+    if (!w || !h) return;
+    if (cv3.width !== Math.round(w * r) || cv3.height !== Math.round(h * r)) { cv3.width = Math.round(w * r); cv3.height = Math.round(h * r); }
+  }
+  function render3D() {
+    if (!v3.on || !el.p3 || !cv3.isConnected) return;
+    fit3();
+    const g = g3, W = BW, Hh = 304, T = 16;
+    g.clearRect(0, 0, cv3.width, cv3.height);
+    const grd = g.createLinearGradient(0, 0, 0, cv3.height); grd.addColorStop(0, '#1b2440'); grd.addColorStop(1, '#0f1526');
+    g.fillStyle = grd; g.fillRect(0, 0, cv3.width, cv3.height);
+    const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } };
+    const line = (pts, col, lw, out) => { g.lineJoin = g.lineCap = 'round'; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); if (out) { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = lw + 3; g.stroke(); } g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+    const cs = [[0, 0], [W, 0], [W, Hh], [0, Hh]], top = cs.map(p => pr3(p[0], p[1], 0)), bot = cs.map(p => pr3(p[0], p[1], -T));
+    g.globalAlpha = boardOp;
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly([top[i], top[j], bot[j], bot[i]], '#b9b29c', '#8c8571', 1); }
+    poly(top, '#ece7d8', '#8c8571', 2);
+    poly([[10, 146], [W - 10, 146], [W - 10, 154], [10, 154]].map(p => pr3(p[0], p[1], 0.2)), '#d4ccb4');
+    [[6, '#d62828'], [41, '#1d4ed8'], [262, '#d62828'], [297, '#1d4ed8']].forEach(([y, col]) => line([pr3(10, y, 0.3), pr3(W - 10, y, 0.3)], col, 2));
+    g.fillStyle = '#4b4b4b';
+    for (let cc = 1; cc <= COLS; cc++) ROWS.forEach(r => { const q = pr3(colX(cc), rowY(r), 0.3); g.fillRect(q[0] - 1.7 * q[3], q[1] - 1.7 * q[3], 3.4 * q[3], 3.4 * q[3]); });
+    g.globalAlpha = 1;
+    const items = [], H3 = h => [colX(h[0]), rowY(h[1])];
+    C.wires.forEach(w => {
+      const a = H3(w.a), b = H3(w.b), d = Math.hypot(b[0] - a[0], b[1] - a[1]), pk = 10 + d * 0.32, pts = [];
+      for (let t = 0; t <= 1.001; t += 1 / 18) pts.push(pr3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 4 * pk * t * (1 - t) + 1));
+      const m = pr3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pk), on = sel && sel.t === 'wire' && sel.id === w.id;
+      items.push({ z: m[2], f: () => { if (on) line(pts, '#f59e0b', 9 * pts[0][3], false); line(pts, WCOL[w.col] || '#1c7ed6', 4.5 * pts[0][3], true); } });
+    });
+    const pos = [];
+    C.parts.forEach(p => {
+      const pt = p.pins.map(H3), hh = p.k === 'NPN' ? 20 : p.k === 'CAP' ? 22 : p.k === 'BTN' ? 10 : p.k === 'OPTO' ? 12 : 16;
+      const mx = pt.reduce((s2, q) => s2 + q[0], 0) / pt.length, my = pt.reduce((s2, q) => s2 + q[1], 0) / pt.length, cp = pr3(mx, my, hh), on = sel && sel.t === 'part' && sel.id === p.id;
+      pos.push({ id: p.id, x: cp[0], y: cp[1] });
+      items.push({ z: cp[2], f: () => {
+        const kk = cp[3];
+        if (on) { g.beginPath(); g.arc(cp[0], cp[1], 26 * kk, 0, 7); g.fillStyle = 'rgba(245,158,11,.28)'; g.fill(); g.strokeStyle = '#f59e0b'; g.lineWidth = 2; g.stroke(); }
+        pt.forEach(q => line([pr3(q[0], q[1], 0), pr3(q[0], q[1], hh)], '#cfcfcf', 2.2 * kk, true));
+        if (p.k === 'R' || p.k === 'LDR' || p.k === 'NTC') {
+          const a = pt[0], b = pt[1], dx = b[0] - a[0], dy = b[1] - a[1], pts = [pr3(a[0], a[1], hh)], n = 7;
+          for (let i = 1; i <= n; i++) { const t = 0.15 + 0.7 * (i - 0.5) / n; pts.push(pr3(a[0] + dx * t, a[1] + dy * t, hh + (i % 2 ? 7 : -7))); }
+          pts.push(pr3(b[0], b[1], hh)); line(pts, p.k === 'R' ? '#f6c177' : '#8ecae6', 3 * kk, true);
+        } else if (p.k === 'LED' || p.k === 'DIODE' || p.k === 'BUZ' || p.k === 'CAP') {
+          const a = pt[0], b = pt[1], mxx = (a[0] + b[0]) / 2, myy = (a[1] + b[1]) / 2, col = p.k === 'LED' ? (LEDC[p.color] || '#ef4444') : p.k === 'CAP' ? '#2a3b8f' : p.k === 'BUZ' ? '#333' : '#444';
+          const r = p.k === 'CAP' ? 9 : 7, hz = p.k === 'CAP' ? 10 : 7, up = [], lo = [];
+          for (let i = 0; i < 14; i++) { const t = i / 14 * Math.PI * 2; up.push(pr3(mxx + Math.cos(t) * r, myy + Math.sin(t) * r * 0.8, hh + hz)); lo.push(pr3(mxx + Math.cos(t) * r, myy + Math.sin(t) * r * 0.8, hh)); }
+          for (let i = 0; i < 14; i++) { const j = (i + 1) % 14; poly([lo[i], lo[j], up[j], up[i]], col, null); }
+          poly(up, col, 'rgba(255,255,255,.4)', 1);
+        } else if (p.k === 'NPN' || p.k === 'POT') {
+          const t0 = pt[0], t2 = pt[pt.length - 1];
+          const q4 = z => [pr3(t0[0] - 6, t0[1] - 9, z), pr3(t2[0] + 6, t2[1] - 9, z), pr3(t2[0] + 6, t2[1] + 9, z), pr3(t0[0] - 6, t0[1] + 9, z)];
+          const lo = q4(hh), hi = q4(hh + 9);
+          for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly([lo[i], lo[j], hi[j], hi[i]], '#2b2b2b', null); }
+          poly(hi, '#3a3a3a', '#777', 1);
+        } else if (p.k === 'BTN' || p.k === 'OPTO') {
+          const xs = pt.map(q => q[0]), ys = pt.map(q => q[1]), x0 = Math.min(...xs) - 5, x1 = Math.max(...xs) + 5, y0 = Math.min(...ys) - 5, y1 = Math.max(...ys) + 5, h2 = p.k === 'BTN' ? hh + 8 : hh + 5;
+          const b = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], lo = b.map(q => pr3(q[0], q[1], hh - 6)), hi = b.map(q => pr3(q[0], q[1], h2));
+          for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly([lo[i], lo[j], hi[j], hi[i]], p.k === 'BTN' ? '#25306b' : '#222', null); }
+          poly(hi, p.k === 'BTN' ? '#314090' : '#333', '#777', 1);
+        }
+        if (p.k === 'PAD') {
+          const q = pr3(mx, my, 28); g.font = `bold ${10 * kk}px system-ui`; g.textAlign = 'center';
+          const w = g.measureText(p.val || p.name).width + 10;
+          line([pr3(mx, my, 0), pr3(mx, my, 28)], '#fde68a', 1.5 * kk);
+          g.fillStyle = '#fde68a'; g.fillRect(q[0] - w / 2, q[1] - 9 * kk, w, 15 * kk); g.fillStyle = '#5b3a06'; g.fillText(p.val || p.name, q[0], q[1] + 3 * kk);
+        } else if (v3.labs) {
+          const q = pr3(mx, my, hh + (p.k === 'NPN' ? 24 : 18)); g.font = `bold ${11 * kk}px system-ui`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#fff';
+          const txt = v3.vals && valLabel(p) ? p.name + ' · ' + valLabel(p) : p.name;
+          g.strokeText(txt, q[0], q[1]); g.fillText(txt, q[0], q[1]);
+        }
+      } });
+    });
+    items.sort((a, b) => b.z - a.z).forEach(i => i.f());
+    cv3._pos = pos;
+  }
+  function view3(v) {
+    if (v === 'top') { v3.yaw = 0; v3.pit = 0; } else if (v === 'iso') { v3.yaw = -0.45; v3.pit = 0.95; } else { v3.yaw = -0.3; v3.pit = 1.2; }
+    focus3(); render3D();
+  }
+  let d3 = null;
+  cv3.addEventListener('pointerdown', e => { d3 = { x: e.clientX, y: e.clientY, yaw: v3.yaw, pit: v3.pit, moved: false }; try { cv3.setPointerCapture(e.pointerId); } catch (x) { /* ignorar */ } });
+  cv3.addEventListener('pointermove', e => {
+    if (!d3) return;
+    const dx = e.clientX - d3.x, dy = e.clientY - d3.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) d3.moved = true;
+    if (d3.moved) { v3.yaw = d3.yaw + dx * 0.008; v3.pit = clamp(d3.pit - dy * 0.006, 0, 1.45); render3D(); }
+  });
+  cv3.addEventListener('pointerup', e => {
+    const d = d3; d3 = null; if (!d || d.moved || !cv3._pos) return;
+    const r = cv3.getBoundingClientRect(), k = cv3.width / r.width, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
+    let best = null, bd = 40 * (window.devicePixelRatio || 1) * 1.2;
+    cv3._pos.forEach(q => { const dd = Math.hypot(q.x - px, q.y - py); if (dd < bd) { bd = dd; best = q.id; } });
+    sel = best ? { t: 'part', id: best } : null; redraw(true);
+  });
+  cv3.addEventListener('wheel', e => { e.preventDefault(); v3.zoom = clamp(v3.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.5, 6); render3D(); }, { passive: false });
+  cv3.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+
   /* ---------- DOM ---------- */
   const el = {};
   let boardOp = 1;
@@ -5040,7 +5165,7 @@ function viewTaller(exId) {
         g.insertAdjacentHTML('afterbegin', `<rect x="${f1(b.x - 3)}" y="${f1(b.y - 3)}" width="${f1(b.width + 6)}" height="${f1(b.height + 6)}" fill="transparent" stroke="none"/>`);
       } catch (e) { /* ignorar */ }
     });
-    renderHl();
+    renderHl(); render3D();
   }
   function renderHl() {
     let s = '';
@@ -5208,7 +5333,7 @@ function viewTaller(exId) {
     store.items[id] = o; store.cur = id; C = o; recountIds();
     undoS.length = 0; redoS.length = 0; sel = null; wireFrom = null;
     if (o.parts.length && !Object.keys(o.sym).length) { recompute(); autoLayout(true); }
-    persist(); syncCircuits(); redraw(true); fitSch(); fitBoard();
+    persist(); syncCircuits(); focus3(); redraw(true); fitSch(); fitBoard();
   }
   function loadExample(id) {
     const ex = TALLER_EJ.find(e => e.id === id); if (!ex) return;
@@ -5226,7 +5351,7 @@ function viewTaller(exId) {
     if (!store.items[id]) return;
     store.cur = id; C = store.items[id]; recountIds();
     undoS.length = 0; redoS.length = 0; sel = null; wireFrom = null; hoverRoot = null;
-    persist(); syncCircuits(); redraw(true); fitSch(); fitBoard();
+    persist(); syncCircuits(); focus3(); redraw(true); fitSch(); fitBoard();
   }
   function syncCircuits() {
     el.circ.replaceChildren(...Object.values(store.items).sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(c => h('option', { value: c.id, selected: c.id === store.cur }, c.name)));
@@ -5496,12 +5621,18 @@ function viewTaller(exId) {
     btn('−', () => zoomSch(1.2), 'ghost', 'Alejar el esquema'), btn('+', () => zoomSch(1 / 1.2), 'ghost', 'Acercar el esquema'), btn('Ajustar', fitSch, 'ghost'),
     btn('↻ Reorganizar', () => { pushUndo(); autoLayout(true); redraw(); fitSch(); }, 'ghost', 'Vuelve a colocar los símbolos automáticamente'),
     btn('⬇ SVG', () => { const b = svgSch.viewBox.baseVal; download(fname() + '_esquema.svg', svgText(svgSch, Math.round(b.width), Math.round(b.height), '#ffffff'), 'image/svg+xml'); }, 'ghost', 'Descargar el esquema como imagen'));
-  const opIn = h('input', { type: 'range', min: 20, max: 100, step: 5, value: Math.round(boardOp * 100), 'aria-label': 'Opacidad de la protoboard', class: 'tl-op', oninput: e => { boardOp = clamp(+e.target.value / 100, 0.2, 1); applyOp(); } });
+  const opIn = h('input', { type: 'range', min: 20, max: 100, step: 5, value: Math.round(boardOp * 100), 'aria-label': 'Opacidad de la protoboard', class: 'tl-op', oninput: e => { boardOp = clamp(+e.target.value / 100, 0.2, 1); applyOp(); render3D(); } });
   const opBox = h('label', { class: 'tl-f tl-opl', title: 'Hace la placa más tenue para ver mejor los componentes y los cables. Nunca desaparece del todo.' }, h('span', null, 'Opacidad de la placa'), opIn);
   const bar2 = h('div', { class: 'tl-zoom' }, opBox, btn('⬇ SVG', () => download(fname() + '_montaje.svg', svgText(svgBoard, BW, 372, '#ffffff'), 'image/svg+xml'), 'ghost', 'Descargar el montaje como imagen'));
   const panelB = h('section', { class: 'tl-panel', 'aria-label': 'Protoboard' }, h('div', { class: 'tl-ph' }, h('strong', null, '🔌 Protoboard'), h('span', { class: 'tl-dim' }, 'Pasa el ratón por un agujero y se iluminan los que están conectados con él.'), zbar, bar2), el.boardBox);
   const panelS = h('section', { class: 'tl-panel', 'aria-label': 'Esquema' }, h('div', { class: 'tl-ph' }, h('strong', null, '📐 Esquema automático'), h('span', { class: 'tl-dim' }, 'Arrastra los símbolos. Para girar uno: púlsalo y usa ↻ / ↺, la tecla R o doble clic. Rueda = zoom.'), sbar), el.schBox);
-  el.main = h('div', { class: 'tl-main' }, panelB, panelS);
+  const chk = (txt, key, fn) => h('label', { class: 'tl-f tl-opl' }, h('input', { type: 'checkbox', checked: v3[key], onchange: e => { v3[key] = e.target.checked; fn(); } }), h('span', null, txt));
+  const bar3 = h('div', { class: 'tl-zoom' }, btn('Desde arriba', () => view3('top'), 'ghost'), btn('3/4', () => view3('iso'), 'ghost'), btn('Casi lateral', () => view3('low'), 'ghost'), btn('Centrar', () => { focus3(); render3D(); }, 'ghost'),
+    chk('Nombres', 'labs', render3D), chk('Valores', 'vals', render3D));
+  el.p3 = h('section', { class: 'tl-panel tl-p3' + (v3.on ? '' : ' hide'), 'aria-label': 'Vista 3D' }, h('div', { class: 'tl-ph' }, h('strong', null, '🧊 Vista 3D'), h('span', { class: 'tl-dim' }, 'Arrastra para girar · rueda = zoom · pulsa un componente para seleccionarlo. Solo para mirar: se edita en la protoboard de arriba.'), bar3), h('div', { class: 'tl-box3' }, cv3));
+  el.main = h('div', { class: 'tl-main' }, panelB, panelS, el.p3);
+  const btn3 = btn('', () => { v3.on = !v3.on; try { localStorage.setItem(KEY + ':3d', v3.on ? '1' : '0'); } catch (e) { /* ignorar */ } el.p3.classList.toggle('hide', !v3.on); btn3.textContent = v3.on ? '🧊 Ocultar vista 3D' : '🧊 Ver en 3D'; if (v3.on) { focus3(); requestAnimationFrame(render3D); } }, 'sec', 'Muestra la placa en 3D para ver dónde va cada componente');
+  btn3.textContent = v3.on ? '🧊 Ocultar vista 3D' : '🧊 Ver en 3D';
   side = (() => { try { const v = localStorage.getItem(KEY + ':side'); if (v != null) return v === '1'; } catch (e) { /* ignorar */ } return window.innerWidth >= 1700; })();
   const sideBtn = btn('', () => { side = !side; try { localStorage.setItem(KEY + ':side', side ? '1' : '0'); } catch (e) { /* ignorar */ } applySide(); }, 'ghost', 'Cambia la disposición de los dos paneles');
   function applySide() { el.main.classList.toggle('side', side); sideBtn.textContent = side ? '↕ Apilar paneles' : '↔ Paneles lado a lado'; setTimeout(() => { if (autoFitB) fitBoard(); fitSch(); }, 30); }
@@ -5519,7 +5650,7 @@ function viewTaller(exId) {
   const root = h('div', { class: 'tl' },
     h('h1', null, '🛠️ Taller de circuitos'),
     h('p', { class: 'muted' }, 'Monta el circuito en una protoboard grande con símbolos de esquema y mira cómo se dibuja solo el esquema al lado. Aquí también están los circuitos de las prácticas como ejemplos.'),
-    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.props, el.status, sideBtn), help, el.main);
+    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.props, el.status, h('div', { class: 'row' }, sideBtn, btn3)), help, el.main);
   applySide(); applyOp();
 
   /* ---------- arranque ---------- */
@@ -5529,8 +5660,8 @@ function viewTaller(exId) {
   recompute();
   if (C.parts.length && !Object.keys(C.sym).length) autoLayout(true);
   redraw(true);
-  requestAnimationFrame(() => { fitBoard(); fitSch(); });
-  const onResize = () => { if (autoFitB) fitBoard(); fitSch(); };
+  requestAnimationFrame(() => { fitBoard(); fitSch(); focus3(); render3D(); });
+  const onResize = () => { if (autoFitB) fitBoard(); fitSch(); render3D(); };
   window.addEventListener('resize', onResize);
   onLeave(() => window.removeEventListener('resize', onResize));
   return root;
