@@ -4779,9 +4779,10 @@ function viewTaller(exId) {
     if (o.tags && K !== 'NPN' && K !== 'OPTO' && K !== 'BTN' && K !== 'PAD') {
       pts.forEach((q, i) => { tags += T(q[0], q[1] + (sg < 0 ? 17 : -9), KIND[K].pins[i], { size: 8, fill: '#b45309' }); });
     }
-    const vl = ['R', 'CAP', 'LED', 'NTC', 'POT'].includes(K) ? valLabel(p) : '';
+    const vl = lab2.vals && ['R', 'CAP', 'LED', 'NTC', 'POT'].includes(K) ? valLabel(p) : '';
     const halo = 'stroke="#ece7d8" stroke-width="3" paint-order="stroke" stroke-linejoin="round"';
-    const labTxt = (K === 'PAD' || !lab) ? '' : `<text x="${f1(lab[0])}" y="${f1(lab[1] - (vl ? 6 : 0))}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${INK}" ${halo}>${esc(p.name)}</text>` +
+    const nmTxt = lab2.names ? esc(p.name) : '';
+    const labTxt = (K === 'PAD' || !lab) ? '' : (nmTxt ? `<text x="${f1(lab[0])}" y="${f1(lab[1] - (vl ? 6 : 0))}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${INK}" ${halo}>${nmTxt}</text>` : '') +
       (vl ? `<text x="${f1(lab[0])}" y="${f1(lab[1] + 5)}" font-size="9" font-weight="600" text-anchor="middle" fill="${INK}" ${halo}>${esc(vl)}</text>` : '');
     const cls = (o.sel ? ' sel' : '');
     return `<g class="tl-part${cls}" data-t="part" data-id="${p.id}"><g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${g}</g>${tips}${tags}${labTxt}</g>`;
@@ -5232,6 +5233,8 @@ function viewTaller(exId) {
   /* ---------- DOM ---------- */
   const el = {};
   let boardOp = 1;
+  const lab2 = { names: true, vals: true };
+  try { const o = JSON.parse(localStorage.getItem(KEY + ':lab2')); if (o) { lab2.names = o.names !== false; lab2.vals = o.vals !== false; } } catch (e) { /* ignorar */ }
   try { const v = parseFloat(localStorage.getItem(KEY + ':op')); if (v >= 0.2 && v <= 1) boardOp = v; } catch (e) { /* ignorar */ }
   const svgBoard = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgBoard.setAttribute('viewBox', `0 -34 ${BW} 372`);
@@ -5732,7 +5735,8 @@ function viewTaller(exId) {
     btn('⬇ SVG', () => { const b = svgSch.viewBox.baseVal; download(fname() + '_esquema.svg', svgText(svgSch, Math.round(b.width), Math.round(b.height), '#ffffff'), 'image/svg+xml'); }, 'ghost', 'Descargar el esquema como imagen'));
   const opIn = h('input', { type: 'range', min: 20, max: 100, step: 5, value: Math.round(boardOp * 100), 'aria-label': 'Opacidad de la protoboard', class: 'tl-op', oninput: e => { boardOp = clamp(+e.target.value / 100, 0.2, 1); applyOp(); render3D(); } });
   const opBox = h('label', { class: 'tl-f tl-opl', title: 'Hace la placa más tenue para ver mejor los componentes y los cables. Nunca desaparece del todo.' }, h('span', null, 'Opacidad de la placa'), opIn);
-  const bar2 = h('div', { class: 'tl-zoom' }, opBox, btn('⬇ SVG', () => download(fname() + '_montaje.svg', svgText(svgBoard, BW, 372, '#ffffff'), 'image/svg+xml'), 'ghost', 'Descargar el montaje como imagen'));
+  const chk2 = (txt, key) => h('label', { class: 'tl-f tl-opl' }, h('input', { type: 'checkbox', checked: lab2[key], onchange: e => { lab2[key] = e.target.checked; try { localStorage.setItem(KEY + ':lab2', JSON.stringify(lab2)); } catch (x) { /* ignorar */ } renderBoard(); } }), h('span', null, txt));
+  const bar2 = h('div', { class: 'tl-zoom' }, chk2('Nombres', 'names'), chk2('Valores', 'vals'), opBox, btn('⬇ SVG', () => download(fname() + '_montaje.svg', svgText(svgBoard, BW, 372, '#ffffff'), 'image/svg+xml'), 'ghost', 'Descargar el montaje como imagen'));
   const panelB = h('section', { class: 'tl-panel', 'aria-label': 'Protoboard' }, h('div', { class: 'tl-ph' }, h('strong', null, '🔌 Protoboard'), h('span', { class: 'tl-dim' }, 'Pasa el ratón por un agujero y se iluminan los que están conectados con él.'), zbar, bar2), el.boardBox);
   const panelS = h('section', { class: 'tl-panel', 'aria-label': 'Esquema' }, h('div', { class: 'tl-ph' }, h('strong', null, '📐 Esquema automático'), h('span', { class: 'tl-dim' }, 'Arrastra los símbolos. Para girar uno: púlsalo y usa ↻ / ↺, la tecla R o doble clic. Rueda = zoom.'), sbar), el.schBox);
   const chk = (txt, key, fn) => h('label', { class: 'tl-f tl-opl' }, h('input', { type: 'checkbox', checked: v3[key], onchange: e => { v3[key] = e.target.checked; fn(); } }), h('span', null, txt));
