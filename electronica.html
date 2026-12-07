@@ -452,6 +452,13 @@ select{max-width:100%}
 .tl-cv3{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 .tl .row{display:flex;gap:.5rem;flex-wrap:wrap}
 @media print{.tl-p3{display:none}}
+
+.tl-simbar{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.35rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tl-simbar.on{border-color:var(--green);background:var(--green-s)}
+.tl-simbar select{max-width:7rem}
+.tl-ok{color:var(--green);font-weight:700}
+.tl-status .tl-ok,.tl-status [title]{cursor:default}
+.tl-status [title^="Pulsa"]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -4605,7 +4612,7 @@ function viewTaller(exId) {
       });
     });
     const nameOf = root => {
-      if (root === rp) return '+5 V';
+      if (root === rp) return '+' + fmtN(sim.V, 1) + ' V';
       if (root === rm) return 'GND';
       const l = netT.get(root) || [];
       const pad = l.find(t => t.p.k === 'PAD');
@@ -4629,6 +4636,162 @@ function viewTaller(exId) {
       });
     });
     return { find, rp, rm, terms, netT, nameOf, short: rp === rm, loose };
+  }
+
+  /* ---------- simulación en corriente continua (se calcula en el navegador) ---------- */
+  const LEDVF = { rojo: 1.9, amarillo: 2.0, verde: 2.1, azul: 3.0, blanco: 3.0, naranja: 2.0 };
+  const sim = { on: false, V: 5, light: 0.7, temp: 25, sound: false, volts: true, pressed: {}, res: null, notes: [], bad: {} };
+  try { const o = JSON.parse(localStorage.getItem(KEY + ':sim')); if (o) { if (o.V > 0 && o.V <= 24) sim.V = +o.V; sim.on = !!o.on; if (o.light >= 0 && o.light <= 1) sim.light = +o.light; if (o.temp >= -10 && o.temp <= 120) sim.temp = +o.temp; sim.sound = !!o.sound; sim.volts = o.volts !== false; } } catch (e) { /* ignorar */ }
+  const saveSim = () => { try { localStorage.setItem(KEY + ':sim', JSON.stringify({ V: sim.V, on: sim.on, light: sim.light, temp: sim.temp, sound: sim.sound, volts: sim.volts })); } catch (e) { /* ignorar */ } };
+  const fmtN = (x, d = 1) => { const k = Math.pow(10, d); return String(Math.round(x * k) / k + 0).replace('.', ','); };
+  const fmtV = v => fmtN(Math.abs(v) < 0.005 ? 0 : v, 1) + ' V';
+  const fmtI = i => { const m = Math.abs(i) * 1000; return fmtN(m, m >= 100 ? 0 : m >= 10 ? 1 : 2) + ' mA'; };
+  const vcol = v => { const t = clamp(v / sim.V, 0, 1), a = [59, 130, 246], b = [239, 68, 68]; return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; };
+  const hexA = (hex, a) => { const v = parseInt(hex.slice(1), 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`; };
+  const simOn = () => sim.on && sim.res && !sim.res.short;
+  const simV = root => (simOn() ? sim.res.volt(root) : null);
+  const ledBr = p => { if (!simOn() || p.k !== 'LED') return 0; const r = sim.res.parts[p.id]; return r && r.i > 3e-4 ? clamp(r.i / 0.012, 0.12, 1) : 0; };
+  function partOhms(p) {
+    const v = Math.max(0.01, +p.val || 0);
+    if (p.k === 'LDR') return Math.max(1, v * Math.pow(10, 1 - 2 * sim.light));
+    if (p.k === 'NTC') return Math.max(1, v * Math.exp(3950 * (1 / (sim.temp + 273.15) - 1 / 298.15)));
+    return v;
+  }
+  function gauss(M, b) {
+    const N = b.length;
+    for (let i = 0; i < N; i++) {
+      let p = i; for (let r = i + 1; r < N; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
+      if (Math.abs(M[p][i]) < 1e-18) continue;
+      [M[i], M[p]] = [M[p], M[i]]; [b[i], b[p]] = [b[p], b[i]];
+      for (let r = i + 1; r < N; r++) { const f = M[r][i] / M[i][i]; if (!f) continue; for (let c = i; c < N; c++) M[r][c] -= f * M[i][c]; b[r] -= f * b[i]; }
+    }
+    const out = new Array(N).fill(0);
+    for (let i = N - 1; i >= 0; i--) { let t = b[i]; for (let c = i + 1; c < N; c++) t -= M[i][c] * out[c]; out[i] = Math.abs(M[i][i]) < 1e-18 ? 0 : t / M[i][i]; }
+    return out;
+  }
+  function solveSim(a) {
+    const V = sim.V;
+    if (a.short) return { short: true, parts: {}, volt: () => 0, src: 0 };
+    const roots = new Set(); a.netT.forEach((_, r) => roots.add(r));
+    const free = [...roots].filter(r => r !== a.rp && r !== a.rm), ix = new Map(free.map((r, i) => [r, i])), n = free.length;
+    const fix = r => (r === a.rp ? V : 0);
+    const TT = (p, nm) => { const t = a.terms[p.id].find(q => q.name === nm); return t ? t.root : a.rm; };
+    const E = [];
+    C.parts.forEach(p => {
+      switch (p.k) {
+        case 'R': case 'LDR': case 'NTC': E.push({ ty: 'g', p, a: TT(p, '1'), b: TT(p, '2'), g: 1 / partOhms(p) }); break;
+        case 'POT': { const r = partOhms(p), pos = clamp(p.pos == null ? 0.5 : +p.pos, 0.01, 0.99); E.push({ ty: 'g', p, part: 1, a: TT(p, '1'), b: TT(p, 'W'), g: 1 / (r * (1 - pos)) }, { ty: 'g', p, part: 2, a: TT(p, 'W'), b: TT(p, '2'), g: 1 / (r * pos) }); break; }
+        case 'BTN': if (sim.pressed[p.id]) E.push({ ty: 'g', p, a: TT(p, 'A'), b: TT(p, 'B'), g: 20 }); break;
+        case 'LED': E.push({ ty: 'd', p, a: TT(p, 'A'), b: TT(p, 'K'), vf: LEDVF[p.color] || 1.9, g: 1 / 15, on: false }); break;
+        case 'DIODE': E.push({ ty: 'd', p, a: TT(p, 'A'), b: TT(p, 'K'), vf: 0.7, g: 1, on: false }); break;
+        case 'BUZ': E.push({ ty: 'd', p, a: TT(p, '+'), b: TT(p, '-'), vf: 0, g: 1 / 150, on: false }); break;
+        case 'NPN': E.push({ ty: 'q', p, c: TT(p, 'C'), e: TT(p, 'E'), a: TT(p, 'B'), k: TT(p, 'E'), vf: 0.7, g: 0.1, beta: 150, s: 0 }); break;
+        case 'OPTO': E.push({ ty: 'q', p, c: TT(p, '5'), e: TT(p, '4'), a: TT(p, '1'), k: TT(p, '2'), vf: 1.2, g: 0.1, beta: 1, s: 0 }); break;
+      }
+    });
+    let x = new Array(n).fill(0);
+    const vn = r => (ix.has(r) ? x[ix.get(r)] : fix(r));
+    const GS = 1 / 3, VS = 0.15;
+    const build = () => {
+      const M = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0);
+      for (let i = 0; i < n; i++) M[i][i] = 1e-9;
+      const addT = (row, col, val) => { if (!ix.has(row)) return; const i = ix.get(row); if (ix.has(col)) M[i][ix.get(col)] += val; else b[i] -= val * fix(col); };
+      const addI = (row, I) => { if (ix.has(row)) b[ix.get(row)] += I; };
+      const G = (p, q, g) => { addT(p, p, g); addT(p, q, -g); addT(q, q, g); addT(q, p, -g); };
+      const SRC = (p, q, I) => { addI(p, -I); addI(q, I); };
+      E.forEach(e => {
+        if (e.ty === 'g') G(e.a, e.b, e.g);
+        else if (e.ty === 'd') { if (e.on) { G(e.a, e.b, e.g); SRC(e.a, e.b, -e.g * e.vf); } }
+        else if (e.s > 0) {
+          G(e.a, e.k, e.g); SRC(e.a, e.k, -e.g * e.vf);
+          if (e.s === 1) { const bg = e.beta * e.g; addT(e.c, e.a, bg); addT(e.c, e.k, -bg); addT(e.e, e.a, -bg); addT(e.e, e.k, bg); addI(e.c, bg * e.vf); addI(e.e, -bg * e.vf); }
+          else { G(e.c, e.e, GS); SRC(e.c, e.e, -GS * VS); }
+        }
+      });
+      return [M, b];
+    };
+    let its = 0;
+    for (; its < 150; its++) {
+      const [M, b] = build(); x = gauss(M, b);
+      const viol = [];
+      E.forEach(e => {
+        if (e.ty === 'd') {
+          const v = vn(e.a) - vn(e.b);
+          if (e.on && e.g * (v - e.vf) < -1e-9) viol.push({ m: -e.g * (v - e.vf), f: () => { e.on = false; } });
+          else if (!e.on && v > e.vf + 1e-6) viol.push({ m: v - e.vf, f: () => { e.on = true; } });
+        } else if (e.ty === 'q') {
+          const vbe = vn(e.a) - vn(e.k), ib = e.g * (vbe - e.vf), vce = vn(e.c) - vn(e.e);
+          if (e.s === 0) { if (vbe > e.vf + 1e-6) viol.push({ m: vbe - e.vf, f: () => { e.s = 1; } }); }
+          else if (ib < -1e-9) viol.push({ m: -ib, f: () => { e.s = 0; } });
+          else if (e.s === 1) { if (vce < 0.2) viol.push({ m: 0.2 - vce, f: () => { e.s = 2; } }); }
+          else { const ic = (vce - VS) * GS; if (ic > e.beta * ib + 1e-9) viol.push({ m: ic - e.beta * ib, f: () => { e.s = 1; } }); }
+        }
+      });
+      if (!viol.length) break;
+      if (its < 30) viol.forEach(v => v.f()); else { viol.sort((p, q) => q.m - p.m); viol[0].f(); }
+    }
+    const res = {}; let src = 0;
+    C.parts.forEach(p => { res[p.id] = { i: 0 }; });
+    const br = (p, q, i) => { if (p === a.rp) src += i; if (q === a.rp) src -= i; };
+    E.forEach(e => {
+      const r = res[e.p.id];
+      if (e.ty === 'g') { const v = vn(e.a) - vn(e.b), i = e.g * v; br(e.a, e.b, i); if (e.p.k === 'POT') { r['i' + e.part] = i; r['v' + e.part] = v; r.i = Math.max(r.i, Math.abs(i)); } else { r.i = i; r.v = v; } }
+      else if (e.ty === 'd') { const v = vn(e.a) - vn(e.b), i = e.on ? e.g * (v - e.vf) : 0; br(e.a, e.b, i); r.i = i; r.v = v; r.on = e.on; r.vf = e.vf; }
+      else { const vbe = vn(e.a) - vn(e.k), vce = vn(e.c) - vn(e.e), ib = e.s > 0 ? e.g * (vbe - e.vf) : 0, ic = e.s === 1 ? e.beta * ib : e.s === 2 ? (vce - VS) * GS : 0; br(e.a, e.k, ib); br(e.c, e.e, ic); Object.assign(r, { ib, ic, i: ic, v: vce, vbe, vce, s: e.s }); }
+    });
+    return { parts: res, volt: vn, src, its, V };
+  }
+  const NOMBRE_LED = { rojo: 'rojo', amarillo: 'amarillo', verde: 'verde', azul: 'azul', blanco: 'blanco', naranja: 'naranja' };
+  function simNotes() {
+    const out = [], bad = {};
+    const R = sim.res; if (!R || R.short) return { out, bad };
+    C.parts.forEach(p => {
+      const r = R.parts[p.id] || { i: 0 }, nm = p.name;
+      if (p.k === 'LED') {
+        const vf = LEDVF[p.color] || 1.9, mA = fmtI(r.i);
+        if (r.i >= 0.03) { out.push({ l: 'bad', t: `${nm}: ${mA}. ¡Se quemaría! (aguanta unos 20 mA). Falta una resistencia en serie.`, id: p.id }); bad[p.id] = 1; }
+        else if (r.i > 0.022) { out.push({ l: 'warn', t: `${nm}: ${mA}, al límite (máximo recomendado 20 mA). Sube la resistencia.`, id: p.id }); bad[p.id] = 1; }
+        else if (r.i > 3e-4) out.push({ l: 'ok', t: `${nm} encendido · ${mA}`, id: p.id });
+        else if (r.v < -0.3) out.push({ l: 'warn', t: `${nm} no se enciende: está al revés (el ánodo, la pata larga, debe ir hacia el +). Le llegan ${fmtV(r.v)}.`, id: p.id });
+        else if (r.v > 0.3 && r.v < vf - 0.02) out.push({ l: 'warn', t: `${nm} no se enciende: solo le llegan ${fmtV(r.v)} y un LED ${p.color || 'rojo'} necesita unos ${fmtV(vf)}.`, id: p.id });
+        else if (r.i > 2e-5) out.push({ l: 'warn', t: `${nm} casi no luce: pasa muy poca corriente (${mA}). Prueba con una resistencia menor.`, id: p.id });
+        else out.push({ l: 'info', t: `${nm} apagado: no pasa corriente (circuito abierto, o algo en serie —pulsador, transistor— no deja pasar).`, id: p.id });
+      } else if (p.k === 'R') {
+        const pw = r.i * r.i * (+p.val || 0);
+        if (pw > 0.25) { out.push({ l: 'bad', t: `${nm} (${fmtOhm(p.val)}): disipa ${fmtN(pw, 2)} W y aguanta 0,25 W: se calentaría mucho.`, id: p.id }); bad[p.id] = 1; }
+      } else if (p.k === 'NPN') {
+        if (r.ib > 0.05) { out.push({ l: 'bad', t: `${nm}: por la base pasan ${fmtI(r.ib)}. Pon una resistencia en la base.`, id: p.id }); bad[p.id] = 1; }
+        else if (r.s > 0 && r.ic < 1e-4) out.push({ l: 'info', t: `${nm}: recibe corriente en la base, pero por C–E no pasa nada (¿el colector no tiene carga o el circuito no se cierra?).`, id: p.id });
+        else if (r.s === 2) out.push({ l: 'ok', t: `${nm} conduce a tope (saturado) · Ic ${fmtI(r.ic)}`, id: p.id });
+        else if (r.s === 1) out.push({ l: 'ok', t: `${nm} amplifica · Ib ${fmtI(r.ib)} → Ic ${fmtI(r.ic)}`, id: p.id });
+        else out.push({ l: 'info', t: `${nm} cortado: no llega corriente a la base, no deja pasar nada de C a E.`, id: p.id });
+      } else if (p.k === 'BUZ') {
+        if (r.i > 0.003) out.push({ l: 'ok', t: `${nm} suena · ${fmtI(r.i)}`, id: p.id });
+        else out.push({ l: 'info', t: `${nm} en silencio (no pasa corriente o está al revés: el + va hacia la fuente).`, id: p.id });
+      } else if (p.k === 'DIODE' && r.i > 1) { out.push({ l: 'bad', t: `${nm}: ${fmtN(r.i, 1)} A, demasiado para un 1N4007 de este kit.`, id: p.id }); bad[p.id] = 1; }
+      else if (p.k === 'OPTO') {
+        if (r.s > 0) out.push({ l: 'ok', t: `${nm}: el LED interno ilumina y el fototransistor conduce · ${fmtI(r.ic)}`, id: p.id });
+        else out.push({ l: 'info', t: `${nm}: el LED interno no luce, el fototransistor no conduce.`, id: p.id });
+      }
+    });
+    return { out, bad };
+  }
+  let au = null;
+  function audioSync() {
+    const want = simOn() && sim.sound && C.parts.some(p => p.k === 'BUZ' && ((sim.res.parts[p.id] || {}).i > 0.003));
+    try {
+      if (want) {
+        if (!au) { const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), gn = ac.createGain(); o.type = 'square'; o.frequency.value = 2300; gn.gain.value = 0.03; o.connect(gn); gn.connect(ac.destination); o.start(); au = { ac, o }; }
+        else if (au.ac.state === 'suspended') au.ac.resume();
+      } else if (au && au.ac.state === 'running') au.ac.suspend();
+    } catch (e) { /* ignorar */ }
+  }
+  function runSim() {
+    sim.res = null; sim.notes = []; sim.bad = {};
+    if (sim.on && A) {
+      try { sim.res = solveSim(A); const n = simNotes(); sim.notes = n.out; sim.bad = n.bad; } catch (e) { sim.res = null; }
+    }
+    audioSync();
   }
 
   /* ---------- sitios ocupados ---------- */
@@ -4692,7 +4855,7 @@ function viewTaller(exId) {
         return `<path d="${d}L${a - ld},0H${a}"/>`;
       }
       case 'LED': case 'DIODE': {
-        const fill = k === 'LED' ? `fill="${LEDC[p.color] || LEDC.rojo}" fill-opacity=".55"` : 'fill="none"';
+        const fill = k === 'LED' ? `fill="${LEDC[p.color] || LEDC.rojo}" fill-opacity="${f1(0.55 + 0.45 * ledBr(p))}"` : 'fill="none"';
         let s = `<path d="M${-a},0H-7M7,0H${a}M7,-9V9"/><polygon points="-7,-9 -7,9 7,0" ${fill}/>`;
         if (k === 'LED') s += arrow(-1, -12, 6, -20, 4) + arrow(4, -11, 11, -19, 4);
         return s;
@@ -4727,18 +4890,18 @@ function viewTaller(exId) {
     const K = p.k, pts = p.pins.map(xy);
     const ym = pts.reduce((s, q) => s + q[1], 0) / pts.length;
     const sg = ym < 150 ? -1 : 1;
-    let g = '', lab = null, extra = '';
+    let g = '', lab = null, extra = '', ctr = null;
     if (KIND[K].two) {
       const [a, b] = pts, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
       if (d >= 54) {
         const ang = Math.atan2(dy, dx) * 180 / Math.PI, L = clamp(d - 16, 34, 60), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ux = dx / d, uy = dy / d;
         g = `<path d="${ln(a, [mx - ux * L / 2, my - uy * L / 2])}${ln([mx + ux * L / 2, my + uy * L / 2], b)}"/><g transform="translate(${f1(mx)} ${f1(my)}) rotate(${f1(ang)})">${body2(p, L, ang)}</g>`;
-        lab = [mx, my - 16];
+        lab = [mx, my - 16]; ctr = [mx, my];
       } else {
         const cx = (a[0] + b[0]) / 2, yb = (a[1] + b[1]) / 2 + sg * 30, L = 40, rev = a[0] > b[0];
         const ea = [cx + (rev ? 1 : -1) * L / 2, yb], eb = [cx + (rev ? -1 : 1) * L / 2, yb];
         g = `<path d="M${f1(a[0])},${f1(a[1])}L${f1(a[0])},${f1(yb)}L${f1(ea[0])},${f1(ea[1])}M${f1(b[0])},${f1(b[1])}L${f1(b[0])},${f1(yb)}L${f1(eb[0])},${f1(eb[1])}"/><g transform="translate(${f1(cx)} ${f1(yb)}) rotate(${rev ? 180 : 0})">${body2(p, L, rev ? 180 : 0)}</g>`;
-        lab = [cx, yb + sg * 21];
+        lab = [cx, yb + sg * 21]; ctr = [cx, yb];
       }
     } else if (K === 'NPN') {
       const [E, B, Cc] = pts, bx = B[0], by = B[1], s = sg, barY = by + s * 22;
@@ -4747,17 +4910,18 @@ function viewTaller(exId) {
         `<path d="${ln(B, [bx, barY])}${ln([bx - 12, barY], [bx + 12, barY])}${ln([bx - 5, barY], eT)}${ln([bx + 5, barY], cT)}${ln(eT, E)}${ln(cT, Cc)}"/>` +
         `<polygon points="${f1(eT[0])},${f1(eT[1])} ${f1(eT[0] + 7)},${f1(eT[1] - s * 1)} ${f1(eT[0] + 2)},${f1(eT[1] - s * 8)}" fill="${INK}"/>` +
         T(eT[0] - 8, eT[1] + s * 5 + 3, 'E') + T(cT[0] + 8, cT[1] + s * 5 + 3, 'C') + T(bx + 8, by + s * 12 + 3, 'B');
-      lab = [bx, by + s * 62];
+      lab = [bx, by + s * 62]; ctr = [bx, by + s * 30];
     } else if (K === 'POT') {
       const [p1, W, p2] = pts, by = p1[1], yr = by + sg * 32, cx = W[0], L = Math.max(44, Math.abs(p2[0] - p1[0]) + 16);
       g = `<path d="${ln(p1, [p1[0], yr])}${ln([p1[0], yr], [cx - L / 2, yr])}${ln(p2, [p2[0], yr])}${ln([p2[0], yr], [cx + L / 2, yr])}"/>` +
         `<g transform="translate(${f1(cx)} ${f1(yr)})">${body2({ k: 'R' }, L, 0)}</g>` + arrow(W[0], W[1], W[0], yr - sg * 7, 5);
-      lab = [cx, yr + sg * 22];
+      lab = [cx, yr + sg * 22]; ctr = [cx, yr];
     } else if (K === 'BTN') {
       const GA = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2], GB = [(pts[2][0] + pts[3][0]) / 2, (pts[2][1] + pts[3][1]) / 2];
       const dx = GB[0] - GA[0], dy = GB[1] - GA[1], d = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx) * 180 / Math.PI;
       g = `<path d="${ln(pts[0], GA)}${ln(pts[1], GA)}${ln(pts[2], GB)}${ln(pts[3], GB)}"/>` +
-        `<g transform="translate(${f1(GA[0])} ${f1(GA[1])}) rotate(${f1(ang)})"><circle r="2.6" fill="${INK}"/><circle cx="${f1(d)}" r="2.6" fill="${INK}"/><path d="M0,0L${f1(d * 0.86)},-10M${f1(d * 0.5)},-5.4V-13M${f1(d * 0.5 - 6)},-13H${f1(d * 0.5 + 6)}"/></g>`;
+        `<g transform="translate(${f1(GA[0])} ${f1(GA[1])}) rotate(${f1(ang)})"><circle r="2.6" fill="${INK}"/><circle cx="${f1(d)}" r="2.6" fill="${INK}"/>${sim.on && sim.pressed[p.id] ? `<path d="M0,0H${f1(d)}M${f1(d * 0.5)},-3V-9M${f1(d * 0.5 - 6)},-9H${f1(d * 0.5 + 6)}" stroke="#16a34a" stroke-width="3"/>` : `<path d="M0,0L${f1(d * 0.86)},-10M${f1(d * 0.5)},-5.4V-13M${f1(d * 0.5 - 6)},-13H${f1(d * 0.5 + 6)}"/>`}</g>`;
+      ctr = [(GA[0] + GB[0]) / 2, (GA[1] + GB[1]) / 2];
       lab = [(GA[0] + GB[0]) / 2, Math.min(GA[1], GB[1]) - 18];
     } else if (K === 'OPTO') {
       const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
@@ -4785,7 +4949,15 @@ function viewTaller(exId) {
     const labTxt = (K === 'PAD' || !lab) ? '' : (nmTxt ? `<text x="${f1(lab[0])}" y="${f1(lab[1] - (vl ? 6 : 0))}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${INK}" ${halo}>${nmTxt}</text>` : '') +
       (vl ? `<text x="${f1(lab[0])}" y="${f1(lab[1] + 5)}" font-size="9" font-weight="600" text-anchor="middle" fill="${INK}" ${halo}>${esc(vl)}</text>` : '');
     const cls = (o.sel ? ' sel' : '');
-    return `<g class="tl-part${cls}" data-t="part" data-id="${p.id}"><g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${g}</g>${tips}${tags}${labTxt}</g>`;
+    let glow = '';
+    if (ctr && simOn() && sim.res.parts[p.id]) {
+      const b = ledBr(p), col = LEDC[p.color] || LEDC.rojo, [gx, gy] = ctr, rr = sim.res.parts[p.id];
+      if (b) glow += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="34" fill="${col}" opacity="${f1(0.14 * b)}"/><circle cx="${f1(gx)}" cy="${f1(gy)}" r="22" fill="${col}" opacity="${f1(0.28 * b)}"/><circle cx="${f1(gx)}" cy="${f1(gy)}" r="12" fill="${col}" opacity="${f1(0.6 * b)}"/><circle cx="${f1(gx)}" cy="${f1(gy)}" r="5" fill="#fff" opacity="${f1(0.8 * b)}"/>`;
+      if (K === 'BUZ' && rr.i > 0.003) glow += `<text x="${f1(gx + 22)}" y="${f1(gy - 14)}" font-size="15" font-weight="700" fill="#16a34a" ${halo}>♪</text>`;
+      if (sim.bad[p.id]) glow += `<g><circle cx="${f1(gx)}" cy="${f1(gy - 30)}" r="9" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><text x="${f1(gx)}" y="${f1(gy - 26)}" font-size="12" font-weight="800" text-anchor="middle" fill="#fff">!</text></g>`;
+      if (glow) glow = `<g pointer-events="none">${glow}</g>`;
+    }
+    return glow + `<g class="tl-part${cls}" data-t="part" data-id="${p.id}"><g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${g}</g>${tips}${tags}${labTxt}</g>`;
   }
 
   function wireGeo(a, b, bend) {
@@ -4800,8 +4972,15 @@ function viewTaller(exId) {
   }
   function wireSvg(w, selected) {
     const col = WCOL[w.col] || WCOL.azul, d = wirePath(w.a, w.b, w.bend), [x1, y1] = xy(w.a), [x2, y2] = xy(w.b);
-    return `<g class="tl-wire${selected ? ' sel' : ''}" data-t="wire" data-id="${w.id}"><path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="6.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4.2" stroke-linecap="round"/>` +
-      `<circle cx="${x1}" cy="${y1}" r="4.2" fill="${col}" stroke="#000" stroke-opacity=".6"/><circle cx="${x2}" cy="${y2}" r="4.2" fill="${col}" stroke="#000" stroke-opacity=".6"/></g>`;
+    const vv = simV(A ? A.find(nodeOf(w.a)) : null);
+    let halo = '', pill = '';
+    if (vv != null) {
+      const G = wireGeo(w.a, w.b, w.bend), mx = (G.x1 + G.x2) / 2 + G.nx * G.off * 0.75, my = (G.y1 + G.y2) / 2 + G.ny * G.off * 0.75, c = vcol(vv), tx = fmtV(vv), pw = tx.length * 5.6 + 10;
+      halo = `<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="13" stroke-linecap="round" pointer-events="none"/>`;
+      if (sim.volts) pill = `<g pointer-events="none"><rect x="${f1(mx - pw / 2)}" y="${f1(my - 8)}" width="${f1(pw)}" height="15" rx="7.5" fill="#fff" stroke="${c}" stroke-width="1.6"/><text x="${f1(mx)}" y="${f1(my + 3)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#111">${tx}</text></g>`;
+    }
+    return `<g class="tl-wire${selected ? ' sel' : ''}" data-t="wire" data-id="${w.id}">${halo}<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="6.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4.2" stroke-linecap="round"/>` +
+      `<circle cx="${x1}" cy="${y1}" r="4.2" fill="${col}" stroke="#000" stroke-opacity=".6"/><circle cx="${x2}" cy="${y2}" r="4.2" fill="${col}" stroke="#000" stroke-opacity=".6"/>${pill}</g>`;
   }
 
   /* ---------- esquema: símbolos ---------- */
@@ -4827,7 +5006,7 @@ function viewTaller(exId) {
         };
       case 'BTN':
         return {
-          svg: `<path d="M0,-30V-10M0,30V12M0,12L-9,-7M-5,3H-16M-16,-3V9"/><circle cx="0" cy="-10" r="2.4" fill="${INK}"/><circle cx="0" cy="12" r="2.4" fill="${INK}"/>`,
+          svg: `<path d="M0,-30V-10M0,30V12${sim.on && sim.pressed[p.id] ? 'M0,12V-10' : 'M0,12L-9,-7'}M-5,3H-16M-16,-3V9"/><circle cx="0" cy="-10" r="2.4" fill="${INK}"/><circle cx="0" cy="12" r="2.4" fill="${INK}"/>`,
           terms: { A: [0, -30], B: [0, 30] }, lab: [14, 0]
         };
       case 'OPTO':
@@ -4950,22 +5129,24 @@ function viewTaller(exId) {
         list.forEach(t => {
           const e = [t.x + t.dx * 16, t.y + t.dy * 16];
           let sym;
-          if (rail === '+') sym = `<path d="${ln([e[0] - 7 * Math.abs(t.dy), e[1] - 7 * Math.abs(t.dx)], [e[0] + 7 * Math.abs(t.dy), e[1] + 7 * Math.abs(t.dx)])}"/>` + T(e[0] + t.dx * 3 + (t.dx ? t.dx * 14 : 0), e[1] + t.dy * 10 + (t.dx ? 3 : 0), '+5 V', { size: 9, a: t.dx > 0 ? 'start' : t.dx < 0 ? 'end' : 'middle' });
+          if (rail === '+') sym = `<path d="${ln([e[0] - 7 * Math.abs(t.dy), e[1] - 7 * Math.abs(t.dx)], [e[0] + 7 * Math.abs(t.dy), e[1] + 7 * Math.abs(t.dx)])}"/>` + T(e[0] + t.dx * 3 + (t.dx ? t.dx * 14 : 0), e[1] + t.dy * 10 + (t.dx ? 3 : 0), '+' + fmtN(sim.V, 1) + ' V', { size: 9, a: t.dx > 0 ? 'start' : t.dx < 0 ? 'end' : 'middle' });
           else {
             const px = Math.abs(t.dy), py = Math.abs(t.dx), sx = t.dx, sy2 = t.dy;
             sym = [8, 5, 2].map((w, i) => `<path d="${ln([e[0] + sx * i * 3 - px * w, e[1] + sy2 * i * 3 - py * w], [e[0] + sx * i * 3 + px * w, e[1] + sy2 * i * 3 + py * w])}"/>`).join('');
           }
-          stubs += `<g data-net="${root}" class="tl-e"><path d="${ln([t.x, t.y], e)}"/>${sym}</g>`;
+          const rc = simOn() ? ` style="stroke:${vcol(rail === '+' ? sim.V : 0)}"` : '';
+          stubs += `<g data-net="${root}" class="tl-e"${rc}><path d="${ln([t.x, t.y], e)}"/>${sym}</g>`;
         });
         return;
       }
       if (list.length < 2) return;
       if (list.length >= 5) { // redes muy grandes: etiqueta en lugar de cables (como en los esquemas profesionales)
         netNo++;
-        const lbl = A.nameOf(root) || ('N' + netNo);
+        const lbl = (A.nameOf(root) || ('N' + netNo)) + (simOn() && sim.volts ? ' · ' + fmtV(simV(root)) : '');
+        const nc = simOn() ? ` style="stroke:${vcol(simV(root))}"` : '';
         list.forEach(t => {
           const e = [t.x + t.dx * 14, t.y + t.dy * 14], an = t.dx > 0 ? 'start' : t.dx < 0 ? 'end' : 'middle';
-          stubs += `<g data-net="${root}" class="tl-e"><path d="${ln([t.x, t.y], e)}"/>${T(e[0] + t.dx * 3, e[1] + t.dy * 10 + (t.dx ? 3 : 0), lbl, { size: 9, a: an, fill: 'currentColor' })}</g>`;
+          stubs += `<g data-net="${root}" class="tl-e"${nc}><path d="${ln([t.x, t.y], e)}"/>${T(e[0] + t.dx * 3, e[1] + t.dy * 10 + (t.dx ? 3 : 0), lbl, { size: 9, a: an, fill: 'currentColor' })}</g>`;
           dots += `<circle cx="${f1(t.x)}" cy="${f1(t.y)}" r="2.4" fill="currentColor" stroke="none"/>`;
         });
         return;
@@ -4978,7 +5159,11 @@ function viewTaller(exId) {
         inT.forEach(i => { for (let j = 0; j < n; j++) if (!inT.includes(j)) { const d = dist(i, j); if (d < bd) { bd = d; bi = i; bj = j; } } });
         inT.push(bj); pairs.push([bi, bj]); deg[bi]++; deg[bj]++;
       }
-      pairs.forEach(([i, j]) => { const r = edgeRoute(list[i], list[j]); edges += `<path class="tl-e" data-net="${root}" d="${r.d}"/>`; });
+      const nv = simOn() ? simV(root) : null, ncol = nv != null ? ` style="stroke:${vcol(nv)};stroke-width:2.6"` : '';
+      pairs.forEach(([i, j], k) => {
+        const r = edgeRoute(list[i], list[j]); edges += `<path class="tl-e" data-net="${root}" d="${r.d}"${ncol}/>`;
+        if (k === 0 && nv != null && sim.volts) { const mx = (r.a1[0] + r.b1[0]) / 2, my = (r.a1[1] + r.b1[1]) / 2, tx = fmtV(nv), pw = tx.length * 5.8 + 10; dots += `<g stroke="none"><rect x="${f1(mx - pw / 2)}" y="${f1(my - 8)}" width="${f1(pw)}" height="15" rx="7.5" fill="#fff" stroke="${vcol(nv)}" stroke-width="1.6"/><text x="${f1(mx)}" y="${f1(my + 3)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#111">${tx}</text></g>`; }
+      });
       list.forEach((t, i) => { dots += `<circle cx="${f1(t.x)}" cy="${f1(t.y)}" r="2.4" fill="currentColor" stroke="none"/>`; if (deg[i] > 1) dots += `<circle cx="${f1(t.x + t.dx * 14)}" cy="${f1(t.y + t.dy * 14)}" r="3" fill="currentColor" stroke="none"/>`; });
     });
     // puntos de los terminales de rail
@@ -5182,7 +5367,8 @@ function viewTaller(exId) {
       const a = H3(w.a), b = H3(w.b), d = Math.hypot(b[0] - a[0], b[1] - a[1]), pk = 10 + d * 0.32, pts = [];
       for (let t = 0; t <= 1.001; t += 1 / 18) pts.push(pr3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 4 * pk * t * (1 - t) + 1));
       const m = pr3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pk), on = sel && sel.t === 'wire' && sel.id === w.id;
-      items.push({ z: m[2], f: () => { if (on) line(pts, '#f59e0b', 9 * pts[0][3], false); line(pts, WCOL[w.col] || '#1c7ed6', 4.5 * pts[0][3], true); } });
+      const vv3 = simV(A ? A.find(nodeOf(w.a)) : null);
+      items.push({ z: m[2], f: () => { if (vv3 != null) { g.globalAlpha = 0.55; line(pts, vcol(vv3), 11 * pts[0][3], false); g.globalAlpha = 1; } if (on) line(pts, '#f59e0b', 9 * pts[0][3], false); line(pts, WCOL[w.col] || '#1c7ed6', 4.5 * pts[0][3], true); } });
     });
     const pos = [];
     C.parts.forEach(p => {
@@ -5197,6 +5383,9 @@ function viewTaller(exId) {
         const fs = m3.faces.map(f => { const pp = f.p.map(q => pr3(q[0], q[1], q[2])); return { pp, z: pp.reduce((s2, q) => s2 + q[2], 0) / pp.length, c: f.c, a: f.a }; }).sort((x, y) => x.z - y.z);
         fs.forEach(f => { g.globalAlpha = f.a || 1; poly(f.pp, f.c, f.c, 0.6); });
         g.globalAlpha = 1;
+        const lb = ledBr(p);
+        if (lb) { const q = pr3(mx, my, 24), rr = 44 * kk, hx = LEDC[p.color] || '#ef4444', gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr); gr.addColorStop(0, 'rgba(255,255,255,' + 0.9 * lb + ')'); gr.addColorStop(0.25, hexA(hx, 0.65 * lb)); gr.addColorStop(1, hexA(hx, 0)); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], rr, 0, 7); g.fill(); }
+        if (sim.bad[p.id]) { const q = pr3(mx, my, m3.top + 22); g.font = `bold ${16 * kk}px system-ui`; g.textAlign = 'center'; g.fillStyle = '#ef4444'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeText('⚠', q[0], q[1]); g.fillText('⚠', q[0], q[1]); }
         (m3.marks || []).forEach(mk => { const q = pr3(mk.x, mk.y, mk.z); g.font = `bold ${mk.s * kk}px system-ui`; g.textAlign = 'center'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(0,0,0,.75)'; g.fillStyle = mk.c; g.strokeText(mk.t, q[0], q[1]); g.fillText(mk.t, q[0], q[1]); });
         if (p.k === 'PAD') {
           const q = pr3(mx, my, 30); g.font = `bold ${10 * kk}px system-ui`; g.textAlign = 'center';
@@ -5304,6 +5493,10 @@ function viewTaller(exId) {
     if (hoverRoot != null && A) {
       ROWS.forEach(r => { for (let c = 1; c <= COLS; c++) if (A.find(nodeOf([c, r])) === hoverRoot && (r !== '+' && r !== '-' && r !== 'B+' && r !== 'B-' ? true : true)) s += `<rect x="${colX(c) - 5}" y="${rowY(r) - 5}" width="10" height="10" rx="2" fill="#f59e0b" fill-opacity=".45" stroke="#d97706" stroke-width="1"/>`; });
     }
+    if (hoverRoot != null && hoverHole && simOn()) {
+      const v = simV(hoverRoot), [x, y] = xy(hoverHole), tx = fmtV(v), pw = tx.length * 6.4 + 12;
+      s += `<g pointer-events="none"><rect x="${f1(x - pw / 2)}" y="${f1(y - 30)}" width="${f1(pw)}" height="17" rx="8" fill="#111" stroke="${vcol(v)}" stroke-width="2"/><text x="${f1(x)}" y="${f1(y - 18)}" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">${tx}</text></g>`;
+    }
     hlB.innerHTML = s;
     svgSch.querySelectorAll('[data-net]').forEach(n => n.classList.toggle('hl', hoverRoot != null && n.getAttribute('data-net') === String(hoverRoot)));
   }
@@ -5345,6 +5538,16 @@ function viewTaller(exId) {
     if (A) {
       if (A.short) parts.push(h('span', { class: 'tl-bad' }, '⚠ ¡Cortocircuito! El +5 V y el GND están unidos: desconecta la pila antes de que se caliente algo.'));
       if (A.loose.length) parts.push(h('span', { class: 'tl-info' }, 'Patas sueltas (sin nada más en su tira): ' + A.loose.join(', ')));
+    }
+    if (sim.on) {
+      if (!sim.res) parts.push(h('span', { class: 'tl-info' }, 'Simulación: no he podido calcular este circuito.'));
+      else if (sim.res.short) parts.push(h('span', { class: 'tl-bad' }, '⚠ Simulación parada: hay un cortocircuito entre + y −.'));
+      else {
+        parts.push(h('span', { class: 'tl-ok' }, '⚡ Fuente ' + fmtV(sim.V) + ' · consume ' + fmtI(sim.res.src)));
+        sim.notes.slice(0, 14).forEach(n => parts.push(h('span', { class: n.l === 'bad' ? 'tl-bad' : n.l === 'warn' ? 'tl-info' : n.l === 'ok' ? 'tl-ok' : 'tl-dim', title: 'Pulsa para seleccionarlo', onclick: () => { sel = { t: 'part', id: n.id }; redraw(true); } }, (n.l === 'bad' ? '🔥 ' : n.l === 'warn' ? '⚠ ' : n.l === 'ok' ? '✓ ' : '· ') + n.t)));
+        if (sim.res.src > 0.5) parts.push(h('span', { class: 'tl-bad' }, '⚠ La fuente da más de 500 mA: el módulo del kit no aguanta tanto.'));
+        if (C.parts.some(p => p.k === 'CAP')) parts.push(h('span', { class: 'tl-dim' }, 'Los condensadores se toman como cargados (no dejan pasar corriente): esta simulación no muestra la carga ni la descarga.'));
+      }
     }
     parts.push(h('span', { class: 'tl-dim' }, C.parts.length + ' componentes · ' + C.wires.length + ' cables' + (A && !A.short ? ' · sin cortocircuitos' : '')));
     el.status.replaceChildren(...parts);
@@ -5390,6 +5593,12 @@ function viewTaller(exId) {
       box.append(mk('Valor (Ω)', h('input', { type: 'number', min: 1, step: 'any', class: 'num', list: dl, value: p.val, 'aria-label': 'Valor en ohmios', onchange: e => { const v = +e.target.value; if (v > 0) { pushUndo(); p.val = v; redraw(); } } })));
       box.append(h('datalist', { id: dl }, [100, 220, 330, 1000, 5100, 10000, 100000].map(v => h('option', { value: v }, fmtOhm(v)))));
     }
+    if (p.k === 'POT') {
+      const pv = Math.round((p.pos == null ? 0.5 : +p.pos) * 100);
+      const ps = h('input', { type: 'range', min: 1, max: 99, step: 1, value: pv, class: 'tl-op', 'aria-label': 'Posición del potenciómetro', oninput: e => { if (!ps._u) { pushUndo(); ps._u = true; } p.pos = +e.target.value / 100; recompute(); renderBoard(); renderSch(); renderStatus(); }, onchange: () => { ps._u = false; redraw(); } });
+      box.append(mk('Giro (0–100 %)', ps));
+    }
+    if (p.k === 'BTN') box.append(h('button', { type: 'button', class: 'btn sm sec', onclick: () => toggleBtn(p.id) }, sim.pressed[p.id] ? '◉ Pulsado (pulsa para soltar)' : '○ Suelto (pulsa para cerrar)'));
     if (p.k === 'CAP') {
       box.append(mk('Capacidad (µF)', h('input', { type: 'number', min: 0.001, step: 'any', class: 'num', list: 'tl-dl-c', value: p.val, 'aria-label': 'Capacidad en microfaradios', onchange: e => { const v = +e.target.value; if (v > 0) { pushUndo(); p.val = v; redraw(); } } })));
       box.append(h('datalist', { id: 'tl-dl-c' }, [10, 100].map(v => h('option', { value: v }, v + ' µF'))));
@@ -5412,14 +5621,14 @@ function viewTaller(exId) {
     });
   }
 
-  function recompute() { A = analyze(); }
+  function recompute() { A = analyze(); runSim(); }
   function redraw(noSave) {
     recompute();
     // limpiar símbolos huérfanos y colocar los nuevos
     const ids = new Set(C.parts.map(p => p.id));
     Object.keys(C.sym).forEach(k => { if (!ids.has(k)) delete C.sym[k]; });
     if (C.parts.some(p => !C.sym[p.id])) autoLayout(false);
-    renderBoard(); renderSch(); renderProps(); renderStatus(); renderPalette();
+    renderBoard(); renderSch(); renderProps(); renderStatus(); renderPalette(); renderSimBar();
     if (!noSave) { C.ts = Date.now(); persist(); }
   }
 
@@ -5436,7 +5645,7 @@ function viewTaller(exId) {
     const p = C.parts.find(x => x.id === sel.id); if (!p) return;
     const r0 = ROWS.indexOf(p.pins[0][1]);
     const offs = p.pins.map(h => [h[0] - p.pins[0][0], ROWS.indexOf(h[1]) - r0]);
-    setTool('place', p.k, { offs, val: p.val, color: p.color });
+    setTool('place', p.k, { offs, val: p.val, color: p.color, pos: p.pos });
     setStatusMsg('Copia de ' + p.name + ': pulsa donde quieras ponerla (puedes poner varias). Esc para terminar.');
   }
   function rotSel(d) {
@@ -5456,7 +5665,7 @@ function viewTaller(exId) {
     if (!pinsValid(pins)) { setStatusMsg('Ahí no cabe: hay un agujero ocupado o se sale de la placa.'); return false; }
     pushUndo();
     const p = { id: gid('p'), k: kind, name: autoName(kind), pins };
-    if (tool.tpl) { if (tool.tpl.val != null) p.val = tool.tpl.val; if (tool.tpl.color) p.color = tool.tpl.color; }
+    if (tool.tpl) { if (tool.tpl.val != null) p.val = tool.tpl.val; if (tool.tpl.color) p.color = tool.tpl.color; if (tool.tpl.pos != null) p.pos = tool.tpl.pos; }
     else {
       const v = defVal(kind); if (v != null) p.val = v;
       if (kind === 'LED') p.color = 'rojo';
@@ -5467,6 +5676,7 @@ function viewTaller(exId) {
     return true;
   }
   function newCircuit(name, data) {
+    sim.pressed = {};
     const id = newCid(); const o = blank(id, name || 'Circuito nuevo');
     if (data) { o.parts = data.parts; o.wires = data.wires; o.sym = data.sym || {}; }
     store.items[id] = o; store.cur = id; C = o; recountIds();
@@ -5475,6 +5685,7 @@ function viewTaller(exId) {
     persist(); syncCircuits(); focus3(); redraw(true); fitSch(); fitBoard();
   }
   function loadExample(id) {
+    sim.pressed = {};
     const ex = TALLER_EJ.find(e => e.id === id); if (!ex) return;
     // si ya existe una copia sin tocar de este ejemplo, se reutiliza para no llenar la lista
     const prev = Object.values(store.items).find(c => c.fromEj === id);
@@ -5487,6 +5698,7 @@ function viewTaller(exId) {
     setStatusMsg(ex.desc);
   }
   function switchTo(id) {
+    sim.pressed = {};
     if (!store.items[id]) return;
     store.cur = id; C = store.items[id]; recountIds();
     undoS.length = 0; redoS.length = 0; sel = null; wireFrom = null; hoverRoot = null;
@@ -5524,6 +5736,7 @@ function viewTaller(exId) {
       const q = { id: 'p' + (++n), k: p.k, name: String(p.name || KIND[p.k].pre).slice(0, 8), pins };
       if (p.val != null) q.val = KIND[p.k].pre === 'T' ? String(p.val).slice(0, 16) : p.val;
       if (p.color) q.color = LEDC[p.color] ? p.color : 'rojo';
+      if (p.k === 'POT' && +p.pos >= 0 && +p.pos <= 1) q.pos = +p.pos;
       if (['R', 'LDR', 'NTC', 'POT', 'CAP'].includes(p.k) && !(+p.val > 0)) q.val = defVal(p.k);
       parts.push(q);
     });
@@ -5634,9 +5847,11 @@ function viewTaller(exId) {
     // red resaltada al pasar por un agujero o una pata
     if (!drag && A) setHover(hh ? A.find(nodeOf(hh)) : null);
   });
+  function toggleBtn(id) { sim.pressed[id] = !sim.pressed[id]; recompute(); renderBoard(); renderSch(); renderProps(); renderStatus(); }
   const endDrag = () => {
     if (!drag) return;
     const d = drag; drag = null;
+    if (sim.on && (d.type === 'part' || d.type === 'sch') && !d.moved) { const pp = C.parts.find(q => q.id === d.id); if (pp && pp.k === 'BTN') { toggleBtn(pp.id); return; } }
     if (d.type === 'sch') { if (d.moved) persist(); return; }
     if (d.type === 'pan') return;
     if (d.moved) { redraw(); } else { redraw(true); }
@@ -5756,6 +5971,23 @@ function viewTaller(exId) {
     tb('sel', 'Mover', '<svg viewBox="-12 -12 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-6,-8L6,2L0,3L3,9L0,10L-3,4L-7,8Z"/></svg>', () => setTool('sel')),
     tb('wire', 'Cable', '<svg viewBox="-12 -12 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M-9,6C-6,-10 6,-10 9,6"/><circle cx="-9" cy="6" r="2" fill="currentColor"/><circle cx="9" cy="6" r="2" fill="currentColor"/></svg>', () => setTool('wire')),
     ...ORDER.map(k => tb(k, KIND[k].n, icon(k), () => setTool('place', k))));
+  const simBtn = btn('', () => { sim.on = !sim.on; saveSim(); recompute(); redraw(true); }, 'sec', 'Enciende la fuente de alimentación y calcula qué LED lucen y qué le pasa a cada componente');
+  const volSel = h('select', { 'aria-label': 'Tensión de la fuente', onchange: e => { sim.V = +e.target.value; saveSim(); recompute(); redraw(true); } }, [1.5, 3, 4.5, 5, 6, 9, 12].map(v => h('option', { value: v, selected: v === sim.V }, fmtN(v, 1) + ' V')));
+  const rng = (lbl, min, max, val, fn, cls) => { const i = h('input', { type: 'range', min, max, step: 1, value: val, class: 'tl-op', 'aria-label': lbl, oninput: e => { fn(+e.target.value); saveSim(); recompute(); renderBoard(); renderSch(); renderStatus(); } }); return h('label', { class: 'tl-f tl-opl ' + cls }, h('span', null, lbl), i); };
+  const lightW = rng('Luz (LDR)', 0, 100, Math.round(sim.light * 100), v => { sim.light = v / 100; }, 'tl-sl');
+  const tempW = rng('Temperatura (NTC)', 0, 100, Math.round(sim.temp), v => { sim.temp = v; }, 'tl-st');
+  const sndW = h('label', { class: 'tl-f tl-opl tl-ss' }, h('input', { type: 'checkbox', checked: sim.sound, onchange: e => { sim.sound = e.target.checked; saveSim(); audioSync(); } }), h('span', null, '🔊 Sonido del zumbador'));
+  const vltW = h('label', { class: 'tl-f tl-opl' }, h('input', { type: 'checkbox', checked: sim.volts, onchange: e => { sim.volts = e.target.checked; saveSim(); renderBoard(); renderSch(); } }), h('span', null, 'Voltios en los cables'));
+  const simHint = h('span', { class: 'tl-dim tl-sh' }, 'Pulsa un pulsador para cerrarlo · el potenciómetro se gira en sus propiedades · pasa el ratón por un agujero para ver sus voltios.');
+  el.simbar = h('div', { class: 'tl-simbar' }, simBtn, h('label', { class: 'tl-f tl-opl' }, h('span', null, 'Fuente'), volSel), vltW, lightW, tempW, sndW, simHint);
+  function renderSimBar() {
+    simBtn.textContent = sim.on ? '⏹ Parar simulación' : '▶ Simular';
+    el.simbar.classList.toggle('on', sim.on);
+    lightW.classList.toggle('hide', !(sim.on && C.parts.some(p => p.k === 'LDR')));
+    tempW.classList.toggle('hide', !(sim.on && C.parts.some(p => p.k === 'NTC')));
+    sndW.classList.toggle('hide', !(sim.on && C.parts.some(p => p.k === 'BUZ')));
+    vltW.classList.toggle('hide', !sim.on); simHint.classList.toggle('hide', !sim.on);
+  }
   el.props = h('div', { class: 'tl-props', 'aria-live': 'polite' });
   el.status = h('div', { class: 'tl-status', 'aria-live': 'polite' });
 
@@ -5793,16 +6025,16 @@ function viewTaller(exId) {
         h('li', null, 'Con «Cable» pulsa dos agujeros. Los agujeros de una misma columna (a-e o f-j) y los de los raíles ya están unidos por dentro.'),
         h('li', null, 'El esquema de la derecha se dibuja solo. Arrastra los símbolos para ordenarlo; ↻ gira el símbolo seleccionado (tecla R).'),
         h('li', null, 'Todo se guarda solo en este navegador. «Guardar copia» descarga un archivo para llevártelo o pasarlo a otro ordenador.')),
-      h('p', { class: 'small muted' }, 'Atajos: R o doble clic sobre un símbolo del esquema lo gira (Mayús+R al revés) · Supr borra · Esc vuelve a «Mover» · Ctrl+Z deshace · Ctrl+D duplica el componente seleccionado (con su valor) · R gira el símbolo. Los dos raíles + están unidos entre sí (los alimenta el módulo de 5 V), y también los dos −. Es un taller para montar y ordenar ideas: no calcula tensiones ni corrientes.')));
+      h('p', { class: 'small muted' }, 'Atajos: R o doble clic sobre un símbolo del esquema lo gira (Mayús+R al revés) · Supr borra · Esc vuelve a «Mover» · Ctrl+Z deshace · Ctrl+D duplica el componente seleccionado (con su valor) · R gira el símbolo. Los dos raíles + están unidos entre sí (los alimenta el módulo de 5 V), y también los dos −. Con «▶ Simular» alimentas el circuito (de 1,5 a 12 V) y ves qué LED lucen, los voltios de cada cable y avisos si algo se quemaría. Es una simulación en corriente continua: los condensadores no se cargan ni se descargan.')));
 
   const root = h('div', { class: 'tl' },
     h('h1', null, '🛠️ Taller de circuitos'),
-    h('p', { class: 'muted' }, 'Monta el circuito en una protoboard grande con símbolos de esquema y mira cómo se dibuja solo el esquema al lado. Aquí también están los circuitos de las prácticas como ejemplos.'),
-    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.props, el.status, h('div', { class: 'row' }, sideBtn, btn3)), help, el.main);
+    h('p', { class: 'muted' }, 'Monta el circuito en una protoboard grande con símbolos de esquema y mira cómo se dibuja solo el esquema al lado. Aquí también están los circuitos de las prácticas como ejemplos, y puedes simularlos con una fuente de tensión.'),
+    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.simbar, el.props, el.status, h('div', { class: 'row' }, sideBtn, btn3)), help, el.main);
   applySide(); applyOp();
 
   /* ---------- arranque ---------- */
-  window.__tl = { nets() { const o = []; A.netT.forEach((l) => o.push(l.map(t => t.p.name + '.' + t.name).sort())); return o; }, get C() { return C; }, get tool() { return tool; }, analyze: () => (A = analyze()) };
+  window.__tl = { nets() { const o = []; A.netT.forEach((l) => o.push(l.map(t => t.p.name + '.' + t.name).sort())); return o; }, get C() { return C; }, get tool() { return tool; }, analyze: () => (A = analyze()), get sim() { return sim; }, setSim(on, V) { sim.on = on; if (V) sim.V = V; recompute(); redraw(true); }, notes: () => sim.notes.map(n => n.l + ': ' + n.t), res: () => sim.res && { src: sim.res.src, its: sim.res.its, parts: sim.res.parts } };
   syncCircuits();
   if (exId) { const ex = TALLER_EJ.find(e => e.id === exId); if (ex) { loadExample(exId); } }
   recompute();
@@ -5811,7 +6043,7 @@ function viewTaller(exId) {
   requestAnimationFrame(() => { fitBoard(); fitSch(); focus3(); render3D(); });
   const onResize = () => { if (autoFitB) fitBoard(); fitSch(); render3D(); };
   window.addEventListener('resize', onResize);
-  onLeave(() => window.removeEventListener('resize', onResize));
+  onLeave(() => { window.removeEventListener('resize', onResize); if (au) { try { au.o.stop(); au.ac.close(); } catch (e) { /* ignorar */ } au = null; } });
   return root;
 }
 
