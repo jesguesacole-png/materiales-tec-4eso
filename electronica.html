@@ -4788,15 +4788,18 @@ function viewTaller(exId) {
     return `<g class="tl-part${cls}" data-t="part" data-id="${p.id}"><g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${g}</g>${tips}${tags}${labTxt}</g>`;
   }
 
-  function wirePath(a, b) {
-    const [x1, y1] = xy(a), [x2, y2] = xy(b), dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1;
-    const ux = dx / d, uy = dy / d;
+  function wireGeo(a, b, bend) {
+    const [x1, y1] = xy(a), [x2, y2] = xy(b), dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
     let nx = uy, ny = -ux; if (ny > 0 || (ny === 0 && nx < 0)) { nx = -nx; ny = -ny; }
-    const off = clamp(d * 0.28, 10, 46);
-    return `M${x1},${y1}C${f1(x1 + ux * d / 3 + nx * off)},${f1(y1 + uy * d / 3 + ny * off)} ${f1(x2 - ux * d / 3 + nx * off)},${f1(y2 - uy * d / 3 + ny * off)} ${x2},${y2}`;
+    const off = (typeof bend === 'number') ? bend : clamp(d * 0.28, 10, 46);
+    return { x1, y1, x2, y2, d, ux, uy, nx, ny, off };
+  }
+  function wirePath(a, b, bend) {
+    const G = wireGeo(a, b, bend);
+    return `M${G.x1},${G.y1}C${f1(G.x1 + G.ux * G.d / 3 + G.nx * G.off)},${f1(G.y1 + G.uy * G.d / 3 + G.ny * G.off)} ${f1(G.x2 - G.ux * G.d / 3 + G.nx * G.off)},${f1(G.y2 - G.uy * G.d / 3 + G.ny * G.off)} ${G.x2},${G.y2}`;
   }
   function wireSvg(w, selected) {
-    const col = WCOL[w.col] || WCOL.azul, d = wirePath(w.a, w.b), [x1, y1] = xy(w.a), [x2, y2] = xy(w.b);
+    const col = WCOL[w.col] || WCOL.azul, d = wirePath(w.a, w.b, w.bend), [x1, y1] = xy(w.a), [x2, y2] = xy(w.b);
     return `<g class="tl-wire${selected ? ' sel' : ''}" data-t="wire" data-id="${w.id}"><path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="6.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4.2" stroke-linecap="round"/>` +
       `<circle cx="${x1}" cy="${y1}" r="4.2" fill="${col}" stroke="#000" stroke-opacity=".6"/><circle cx="${x2}" cy="${y2}" r="4.2" fill="${col}" stroke="#000" stroke-opacity=".6"/></g>`;
   }
@@ -5003,7 +5006,7 @@ function viewTaller(exId) {
 
 
   /* ---------- vista 3D (solo lectura; se elige y se gira) ---------- */
-  const v3 = { on: false, yaw: -0.45, pit: 0.95, zoom: 1, cx: BW / 2, cy: 152, labs: true, vals: false };
+  const v3 = { on: false, yaw: -0.45, pit: 0.95, zoom: 1, cx: BW / 2, cy: 152, ox: 0, oy: 0, labs: true, vals: false };
   try { v3.on = localStorage.getItem(KEY + ':3d') === '1'; } catch (e) { /* ignorar */ }
   const cv3 = document.createElement('canvas');
   cv3.className = 'tl-cv3'; cv3.setAttribute('role', 'img'); cv3.setAttribute('aria-label', 'Vista en 3D de la protoboard con los componentes; se puede girar arrastrando');
@@ -5013,12 +5016,14 @@ function viewTaller(exId) {
     const a = Math.cos(v3.yaw), b = Math.sin(v3.yaw), X = x * a - y * b, Y = x * b + y * a;
     const c = Math.cos(v3.pit), s = Math.sin(v3.pit), Y2 = Y * c - z * s, Z = Y * s + z * c;
     const k = 1700 / (1700 + 700 - Z) * v3.zoom * cv3.width / 1250;
-    return [cv3.width / 2 + X * k, cv3.height / 2 + Y2 * k + 10, Z, k];
+    const u = cv3.width / 1250;
+    return [cv3.width / 2 + v3.ox * u + X * k, cv3.height / 2 + v3.oy * u + Y2 * k + 10, Z, k];
   };
   function focus3() {
     const xs = [], ys = [];
     C.parts.forEach(p => p.pins.forEach(h => { xs.push(colX(h[0])); }));
     C.wires.forEach(w => [w.a, w.b].forEach(h => { xs.push(colX(h[0])); }));
+    v3.ox = 0; v3.oy = 0;
     if (!xs.length) { v3.cx = BW / 2; v3.zoom = 1; return; }
     const lo = Math.min(...xs), hi = Math.max(...xs);
     v3.cx = (lo + hi) / 2; v3.cy = 152; v3.zoom = clamp(1500 / (hi - lo + 120), 0.8, 4);
@@ -5213,21 +5218,35 @@ function viewTaller(exId) {
     focus3(); render3D();
   }
   let d3 = null;
-  cv3.addEventListener('pointerdown', e => { d3 = { x: e.clientX, y: e.clientY, yaw: v3.yaw, pit: v3.pit, moved: false }; try { cv3.setPointerCapture(e.pointerId); } catch (x) { /* ignorar */ } });
+  cv3.addEventListener('pointerdown', e => {
+    const pan = e.button === 1 || e.button === 2 || e.shiftKey;
+    if (e.button === 1) e.preventDefault();
+    d3 = { x: e.clientX, y: e.clientY, yaw: v3.yaw, pit: v3.pit, ox: v3.ox, oy: v3.oy, pan, moved: false };
+    try { cv3.setPointerCapture(e.pointerId); } catch (x) { /* ignorar */ }
+  });
   cv3.addEventListener('pointermove', e => {
     if (!d3) return;
     const dx = e.clientX - d3.x, dy = e.clientY - d3.y;
     if (Math.abs(dx) + Math.abs(dy) > 4) d3.moved = true;
-    if (d3.moved) { v3.yaw = d3.yaw + dx * 0.008; v3.pit = clamp(d3.pit - dy * 0.006, 0, 1.45); render3D(); }
+    if (!d3.moved) return;
+    if (d3.pan) { const q = 1250 / (cv3.getBoundingClientRect().width || 1250); v3.ox = d3.ox + dx * q; v3.oy = d3.oy + dy * q; render3D(); }
+    else { v3.yaw = d3.yaw + dx * 0.008; v3.pit = clamp(d3.pit - dy * 0.006, 0, 1.45); render3D(); }
   });
+  cv3.addEventListener('contextmenu', e => e.preventDefault());
+  cv3.addEventListener('auxclick', e => e.preventDefault());
   cv3.addEventListener('pointerup', e => {
-    const d = d3; d3 = null; if (!d || d.moved || !cv3._pos) return;
+    const d = d3; d3 = null; if (!d || d.moved || d.pan || !cv3._pos) return;
     const r = cv3.getBoundingClientRect(), k = cv3.width / r.width, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
     let best = null, bd = 40 * (window.devicePixelRatio || 1) * 1.2;
     cv3._pos.forEach(q => { const dd = Math.hypot(q.x - px, q.y - py); if (dd < bd) { bd = dd; best = q.id; } });
     sel = best ? { t: 'part', id: best } : null; redraw(true);
   });
-  cv3.addEventListener('wheel', e => { e.preventDefault(); v3.zoom = clamp(v3.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.5, 6); render3D(); }, { passive: false });
+  cv3.addEventListener('wheel', e => {
+    e.preventDefault();
+    const z0 = v3.zoom, z1 = clamp(z0 * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.3, 12), r = z1 / z0;
+    const rc = cv3.getBoundingClientRect(), q = 1250 / (rc.width || 1250), mx = (e.clientX - rc.left - rc.width / 2) * q, my = (e.clientY - rc.top - rc.height / 2) * q;
+    v3.ox = mx - (mx - v3.ox) * r; v3.oy = my - (my - v3.oy) * r; v3.zoom = z1; render3D();
+  }, { passive: false });
   cv3.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 
   /* ---------- DOM ---------- */
@@ -5267,6 +5286,7 @@ function viewTaller(exId) {
     // asas (arrastrar patas y extremos de cable)
     if (tool.type === 'sel') {
       C.parts.forEach(p => p.pins.forEach((h, i) => { const [x, y] = xy(h); const on = sel && sel.t === 'part' && sel.id === p.id; s += `<circle class="tl-h${on ? ' on' : ''}" data-t="pin" data-id="${p.id}" data-i="${i}" cx="${x}" cy="${y}" r="${on ? 8 : 7}"/>`; }));
+      C.wires.forEach(w => { if (sel && sel.t === 'wire' && sel.id === w.id) { const G = wireGeo(w.a, w.b, w.bend), mx = (G.x1 + G.x2) / 2 + G.nx * G.off * 0.75, my = (G.y1 + G.y2) / 2 + G.ny * G.off * 0.75; s += `<g class="tl-bh"><circle class="tl-h on" data-t="wbend" data-id="${w.id}" cx="${f1(mx)}" cy="${f1(my)}" r="8"/><path d="M${f1(mx - 4)},${f1(my)}H${f1(mx + 4)}M${f1(mx)},${f1(my - 4)}V${f1(my + 4)}" stroke="#b45309" stroke-width="1.6" pointer-events="none"/></g>`; } });
       C.wires.forEach(w => ['a', 'b'].forEach(e => { const [x, y] = xy(w[e]); s += `<circle class="tl-h" data-t="wend" data-id="${w.id}" data-e="${e}" cx="${x}" cy="${y}" r="7"/>`; }));
     }
     dynB.innerHTML = s;
@@ -5351,6 +5371,13 @@ function viewTaller(exId) {
       box.append(h('strong', null, 'Cable'));
       const s = h('select', { 'aria-label': 'Color del cable', onchange: e => { pushUndo(); w.col = e.target.value; redraw(); } }, Object.keys(WCOL).map(c => h('option', { value: c, selected: c === w.col }, c)));
       box.append(mk('Color', s));
+      const bv = typeof w.bend === 'number' ? w.bend : Math.round(wireGeo(w.a, w.b).off);
+      const sl = h('input', { type: 'range', min: -120, max: 120, step: 2, value: bv, class: 'tl-op', 'aria-label': 'Curvatura del cable', oninput: e => { if (!sl._u) { pushUndo(); sl._u = true; } w.bend = +e.target.value; renderBoard(); }, onchange: () => { sl._u = false; redraw(); } });
+      box.append(mk('Curvatura', sl));
+      box.append(h('button', { type: 'button', class: 'btn sm sec', onclick: () => { pushUndo(); w.bend = 0; redraw(); } }, '— Recto'));
+      box.append(h('button', { type: 'button', class: 'btn sm sec', onclick: () => { pushUndo(); w.bend = -(typeof w.bend === 'number' && w.bend !== 0 ? w.bend : Math.round(wireGeo(w.a, w.b).off)); redraw(); } }, '⇅ Al otro lado'));
+      box.append(h('button', { type: 'button', class: 'btn sm sec', onclick: () => { pushUndo(); delete w.bend; redraw(); } }, 'Automática'));
+      box.append(h('span', { class: 'tl-dim' }, 'También puedes arrastrar el punto naranja del centro del cable.'));
       box.append(h('button', { type: 'button', class: 'btn sm warn', onclick: delSel }, '🗑 Quitar cable'));
       return;
     }
@@ -5502,7 +5529,7 @@ function viewTaller(exId) {
     });
     o.wires.forEach(w => {
       const a = [+w.a[0], String(w.a[1])], b = [+w.b[0], String(w.b[1])];
-      if (inBoard(a) && inBoard(b)) wires.push({ id: 'w' + (++n), a, b, col: WCOL[w.col] ? w.col : 'azul' });
+      if (inBoard(a) && inBoard(b)) { const q = { id: 'w' + (++n), a, b, col: WCOL[w.col] ? w.col : 'azul' }; if (typeof w.bend === 'number' && isFinite(w.bend)) q.bend = clamp(w.bend, -120, 120); wires.push(q); }
     });
     return { parts, wires };
   }
@@ -5550,6 +5577,8 @@ function viewTaller(exId) {
       sel = { t: 'part', id }; drag = { type: 'pin', id, i: +t.getAttribute('data-i'), pre: snap(), moved: false };
     } else if (k === 'wend') {
       sel = { t: 'wire', id }; drag = { type: 'wend', id, e: t.getAttribute('data-e'), pre: snap(), moved: false };
+    } else if (k === 'wbend') {
+      sel = { t: 'wire', id }; drag = { type: 'wbend', id, pre: snap(), moved: false };
     } else if (k === 'part') {
       const p = C.parts.find(q => q.id === id);
       sel = { t: 'part', id };
@@ -5576,6 +5605,12 @@ function viewTaller(exId) {
         if (w && pinKey(n) !== pinKey(w[drag.e]) && pinsValid([n], { wire: w.id, end: drag.e })) {
           if (!drag.moved) { pushUndo(drag.pre); drag.moved = true; }
           w[drag.e] = n; changed = true;
+        }
+      } else if (drag.type === 'wbend') {
+        const w = C.wires.find(q => q.id === drag.id);
+        if (w) {
+          const G = wireGeo(w.a, w.b, 0), v = ((P.x - (G.x1 + G.x2) / 2) * G.nx + (P.y - (G.y1 + G.y2) / 2) * G.ny) / 0.75, nb = clamp(Math.round(v / 2) * 2, -120, 120);
+          if (nb !== w.bend) { if (!drag.moved) { pushUndo(drag.pre); drag.moved = true; } w.bend = nb; changed = true; }
         }
       } else if (drag.type === 'part') {
         const p = C.parts.find(q => q.id === drag.id);
@@ -5742,7 +5777,7 @@ function viewTaller(exId) {
   const chk = (txt, key, fn) => h('label', { class: 'tl-f tl-opl' }, h('input', { type: 'checkbox', checked: v3[key], onchange: e => { v3[key] = e.target.checked; fn(); } }), h('span', null, txt));
   const bar3 = h('div', { class: 'tl-zoom' }, btn('Desde arriba', () => view3('top'), 'ghost'), btn('3/4', () => view3('iso'), 'ghost'), btn('Casi lateral', () => view3('low'), 'ghost'), btn('Centrar', () => { focus3(); render3D(); }, 'ghost'),
     chk('Nombres', 'labs', render3D), chk('Valores', 'vals', render3D));
-  el.p3 = h('section', { class: 'tl-panel tl-p3' + (v3.on ? '' : ' hide'), 'aria-label': 'Vista 3D' }, h('div', { class: 'tl-ph' }, h('strong', null, '🧊 Vista 3D'), h('span', { class: 'tl-dim' }, 'Arrastra para girar · rueda = zoom · pulsa un componente para seleccionarlo. Solo para mirar: se edita en la protoboard de arriba.'), bar3), h('div', { class: 'tl-box3' }, cv3));
+  el.p3 = h('section', { class: 'tl-panel tl-p3' + (v3.on ? '' : ' hide'), 'aria-label': 'Vista 3D' }, h('div', { class: 'tl-ph' }, h('strong', null, '🧊 Vista 3D'), h('span', { class: 'tl-dim' }, 'Arrastra para girar · botón central (o Mayús + arrastrar) = mover · rueda = zoom hacia el cursor · pulsa un componente para seleccionarlo. Solo para mirar: se edita en la protoboard de arriba.'), bar3), h('div', { class: 'tl-box3' }, cv3));
   el.main = h('div', { class: 'tl-main' }, panelB, panelS, el.p3);
   const btn3 = btn('', () => { v3.on = !v3.on; try { localStorage.setItem(KEY + ':3d', v3.on ? '1' : '0'); } catch (e) { /* ignorar */ } el.p3.classList.toggle('hide', !v3.on); btn3.textContent = v3.on ? '🧊 Ocultar vista 3D' : '🧊 Ver en 3D'; if (v3.on) { focus3(); requestAnimationFrame(render3D); } }, 'sec', 'Muestra la placa en 3D para ver dónde va cada componente');
   btn3.textContent = v3.on ? '🧊 Ocultar vista 3D' : '🧊 Ver en 3D';
