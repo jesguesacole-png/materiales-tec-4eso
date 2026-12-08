@@ -5225,23 +5225,31 @@ function viewTaller(exId) {
       const rail = root === A.rp ? '+' : root === A.rm ? '-' : null;
       if (schOpt.bus) {
         const up = list.filter(t => Math.round(t.dx) === 0 && t.dy < 0), dn = list.filter(t => Math.round(t.dx) === 0 && t.dy > 0);
-        const g = up.length >= dn.length ? up : dn, dir = g === up ? -1 : 1;
+        const g = up.length >= dn.length ? up : dn, dir = (g === up) ? -1 : 1;
         if (g.length >= (rail ? 2 : 3)) {
-          const xs = g.map(t => t.x), ys = g.map(t => t.y);
-          const busY = dir < 0 ? Math.min(...ys) - 28 : Math.max(...ys) + 28, x0 = Math.min(...xs) - 12, x1 = Math.max(...xs) + 12, cx = (x0 + x1) / 2;
+          const ys = (g.length ? g : list).map(t => t.y), allx = list.map(t => t.x), d2 = g.length ? dir : -1;
+          const busY = d2 < 0 ? Math.min(...ys) - 28 : Math.max(...ys) + 28, xa = Math.min(...allx), xb = Math.max(...allx), x0 = xa - 12, x1 = xb + 12, cx = (x0 + x1) / 2;
+          const boxes = lay.map(l2 => ({ id: l2.p.id, x0: l2.S.x - (l2.p.k === 'OPTO' ? 56 : 30), x1: l2.S.x + (l2.p.k === 'OPTO' ? 56 : 30), y0: l2.S.y - (l2.p.k === 'OPTO' ? 50 : 40), y1: l2.S.y + (l2.p.k === 'OPTO' ? 50 : 40) }));
+          const hitV = (x, ya, yb, own) => boxes.some(bx => bx.id !== own && x > bx.x0 && x < bx.x1 && Math.max(ya, yb) > bx.y0 && Math.min(ya, yb) < bx.y1);
+          const mine = new Set(list.map(t => t.l.p.id));
+          const hitH = bx => boxes.some(q => !mine.has(q.id) && busY > q.y0 && busY < q.y1 && x1 > q.x0 && x0 < q.x1);
+          const clash = hitH() || g.some(t => hitV(t.x, t.y, busY, t.l.p.id));
+          if (!clash) {
           const nv = simOn() ? simV(root) : null, st = nv != null ? ` style="stroke:${vcol(nv)};stroke-width:2.6"` : '';
           let seg = `<path d="M${f1(x0)},${f1(busY)}H${f1(x1)}" stroke-width="3"/>`, extra = '';
-          g.forEach(t => { seg += `<path d="${ln([t.x, t.y], [t.x, busY])}"/>`; dots += `<circle cx="${f1(t.x)}" cy="${f1(t.y)}" r="2.4" fill="currentColor" stroke="none"/><circle cx="${f1(t.x)}" cy="${f1(busY)}" r="3.2" fill="currentColor" stroke="none"/>`; });
-          const rest = list.filter(t => !g.includes(t));
+          list.forEach(t => {
+            dots += `<circle cx="${f1(t.x)}" cy="${f1(t.y)}" r="2.4" fill="currentColor" stroke="none"/>`;
+            if (g.includes(t)) { seg += `<path d="${ln([t.x, t.y], [t.x, busY])}"/>`; dots += `<circle cx="${f1(t.x)}" cy="${f1(busY)}" r="3.2" fill="currentColor" stroke="none"/>`; }
+            else { const qx = clamp(t.x, xa, xb), r = edgeRoute(t, { x: qx, y: busY, dx: 0, dy: -d2 }); seg += `<path d="${r.d}"/>`; dots += `<circle cx="${f1(qx)}" cy="${f1(busY)}" r="3.2" fill="currentColor" stroke="none"/>`; }
+          });
           let lbl = '';
           if (rail === '+') lbl = '+' + fmtN(sim.V, 1) + ' V';
-          else if (!rail) { lbl = A.nameOf(root) || (rest.length ? 'N' + (++netNo) : ''); if (lbl && nv != null && sim.volts) lbl += ' · ' + fmtV(nv); }
+          else if (!rail) { lbl = A.nameOf(root) || (list.length >= 5 ? 'N' + (++netNo) : ''); if (lbl && nv != null && sim.volts) lbl += ' · ' + fmtV(nv); }
           if (lbl) extra += T(x0 - 5, busY + 3.5, lbl, { size: 10, a: 'end', fill: 'currentColor' });
-          if (rail === '-') { const sy = dir; extra += `<g fill="none" stroke="currentColor" stroke-width="1.8">` + `<path d="${ln([cx, busY], [cx, busY + sy * 8])}"/>` + [9, 6, 3].map((w, i) => `<path d="${ln([cx - w, busY + sy * (8 + i * 3)], [cx + w, busY + sy * (8 + i * 3)])}"/>`).join('') + `</g>`; }
+          if (rail === '-') { const sy = d2; extra += `<g fill="none" stroke="currentColor" stroke-width="1.8">` + `<path d="${ln([cx, busY], [cx, busY + sy * 8])}"/>` + [9, 6, 3].map((w, i) => `<path d="${ln([cx - w, busY + sy * (8 + i * 3)], [cx + w, busY + sy * (8 + i * 3)])}"/>`).join('') + `</g>`; }
           edges += `<g class="tl-e" data-net="${root}"${st}>${seg}</g>` + (extra ? `<g stroke="none">${extra}</g>` : '');
-          if (!rest.length) return;
-          if (rail) list = rest;
-          else { rest.forEach(t => labStub(t, lbl || 'N' + netNo, root, st)); return; }
+          return;
+          }
         }
       }
       if (rail) {
@@ -5259,7 +5267,7 @@ function viewTaller(exId) {
         return;
       }
       if (list.length < 2) return;
-      if (list.length >= 5) { // redes muy grandes: etiqueta en lugar de cables (como en los esquemas profesionales)
+      if (list.length >= 5 && !schOpt.bus) { // redes muy grandes: etiqueta en lugar de cables (como en los esquemas profesionales)
         netNo++;
         const lbl = (A.nameOf(root) || ('N' + netNo)) + (simOn() && sim.volts ? ' · ' + fmtV(simV(root)) : '');
         const nc = simOn() ? ` style="stroke:${vcol(simV(root))}"` : '';
@@ -6192,7 +6200,7 @@ function viewTaller(exId) {
     btn('↺', () => rotSel(-1), 'sec', 'Girar a la izquierda el símbolo seleccionado (Mayús+R)'), btn('↻ Girar', () => rotSel(1), 'sec', 'Girar el símbolo seleccionado (tecla R o doble clic sobre él)'),
     btn('−', () => zoomSch(1.2), 'ghost', 'Alejar el esquema'), btn('+', () => zoomSch(1 / 1.2), 'ghost', 'Acercar el esquema'), btn('Ajustar', fitSch, 'ghost'),
     selBtn, btn('Todos', () => { msel.clear(); C.parts.forEach(p => { if (C.sym[p.id]) msel.add(p.id); }); sel = null; redraw(true); }, 'ghost', 'Selecciona todos los símbolos del esquema'),
-    h('label', { class: 'tl-f tl-opl', title: 'Dibuja una línea común donde se unen varias patas (todos los +, todos los −, condensadores en paralelo…)' }, h('input', { type: 'checkbox', checked: schOpt.bus, onchange: e => { schOpt.bus = e.target.checked; try { localStorage.setItem(KEY + ':bus', schOpt.bus ? '1' : '0'); } catch (x) { /* ignorar */ } renderSch(); } }), h('span', null, 'Barras de unión')),
+    h('label', { class: 'tl-f tl-opl', title: 'Une con líneas todas las patas de una misma red: una barra común para los +, los − y los grupos en paralelo, y cables entre las demás patas. Si lo desmarcas, las redes grandes se indican con etiquetas N1, N2…' }, h('input', { type: 'checkbox', checked: schOpt.bus, onchange: e => { schOpt.bus = e.target.checked; try { localStorage.setItem(KEY + ':bus', schOpt.bus ? '1' : '0'); } catch (x) { /* ignorar */ } renderSch(); } }), h('span', null, 'Unir redes con líneas')),
     btn('↻ Reorganizar', () => { pushUndo(); autoLayout(true); redraw(); fitSch(); }, 'ghost', 'Vuelve a colocar los símbolos automáticamente'),
     btn('⬇ SVG', () => { const b = svgSch.viewBox.baseVal; download(fname() + '_esquema.svg', svgText(svgSch, Math.round(b.width), Math.round(b.height), '#ffffff'), 'image/svg+xml'); }, 'ghost', 'Descargar el esquema como imagen'));
   const opIn = h('input', { type: 'range', min: 20, max: 100, step: 5, value: Math.round(boardOp * 100), 'aria-label': 'Opacidad de la protoboard', class: 'tl-op', oninput: e => { boardOp = clamp(+e.target.value / 100, 0.2, 1); applyOp(); render3D(); } });
