@@ -4495,7 +4495,4416 @@ function viewCaja() {
 }
 
 /* ===== Taller de circuitos: protoboard grande + símbolos de esquema + esquema automático ===== */
-const TALLER_EJ = [{"id":"led","title":"F2 · LED con resistencia","desc":"El circuito más sencillo: pila, resistencia y LED.","parts":[{"k":"R","name":"R1","pins":[[3,"b"],[8,"b"]],"val":330},{"k":"LED","name":"LED1","pins":[[8,"e"],[9,"e"]],"color":"rojo"}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[9,"a"],"b":[9,"-"],"col":"negro"}]},{"id":"divisor","title":"F3 · Divisor de tensión","desc":"Dos resistencias en serie reparten los 5 V.","parts":[{"k":"R","name":"R1","pins":[[3,"b"],[8,"b"]],"val":10000},{"k":"R","name":"R2","pins":[[8,"c"],[13,"c"]],"val":10000}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[13,"a"],"b":[13,"-"],"col":"negro"}]},{"id":"potenciometro","title":"F3 · Divisor con potenciómetro","desc":"La resistencia de abajo se puede girar.","parts":[{"k":"POT","name":"P1","pins":[[4,"e"],[6,"d"],[8,"e"]],"val":10000}],"wires":[{"a":[4,"a"],"b":[4,"+"],"col":"rojo"},{"a":[8,"a"],"b":[8,"-"],"col":"negro"}]},{"id":"ldr","title":"F4 · Sensor de luz (LDR)","desc":"El LDR cambia su resistencia con la luz.","parts":[{"k":"LDR","name":"LDR1","pins":[[3,"e"],[5,"e"]]},{"k":"R","name":"R1","pins":[[5,"b"],[10,"b"]],"val":10000}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[10,"a"],"b":[10,"-"],"col":"negro"}]},{"id":"rc","title":"F5 · Carga de un condensador (RC)","desc":"El condensador se carga a través de una resistencia.","parts":[{"k":"R","name":"R1","pins":[[3,"b"],[9,"b"]],"val":100000},{"k":"CAP","name":"C1","pins":[[9,"e"],[10,"e"]],"val":100}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[10,"a"],"b":[10,"-"],"col":"negro"}]},{"id":"transistor","title":"F6 · Transistor como interruptor","desc":"Una corriente pequeña en la base gobierna una grande.","parts":[{"k":"R","name":"R1","pins":[[17,"b"],[14,"b"]],"val":330},{"k":"LED","name":"LED1","pins":[[14,"e"],[15,"e"]],"color":"rojo"},{"k":"NPN","name":"T1","pins":[[11,"e"],[12,"e"],[13,"e"]]},{"k":"R","name":"R2","pins":[[12,"b"],[8,"b"]],"val":5100},{"k":"BTN","name":"SW1","pins":[[8,"e"],[8,"f"],[6,"e"],[6,"f"]]}],"wires":[{"a":[17,"a"],"b":[17,"+"],"col":"rojo"},{"a":[6,"a"],"b":[6,"+"],"col":"rojo"},{"a":[13,"a"],"b":[15,"a"],"col":"naranja"},{"a":[11,"a"],"b":[11,"-"],"col":"negro"}]},{"id":"timbre","title":"F7 · Timbre","desc":"Pulsador, transistor y zumbador.","parts":[{"k":"BTN","name":"SW1","pins":[[6,"e"],[6,"f"],[4,"e"],[4,"f"]]},{"k":"R","name":"R1","pins":[[10,"b"],[6,"b"]],"val":1000},{"k":"NPN","name":"T1","pins":[[9,"e"],[10,"e"],[11,"e"]]},{"k":"BUZ","name":"BZ1","pins":[[14,"e"],[17,"e"]],"val":"activo"}],"wires":[{"a":[4,"a"],"b":[4,"+"],"col":"rojo"},{"a":[9,"a"],"b":[9,"-"],"col":"negro"},{"a":[11,"b"],"b":[17,"b"],"col":"naranja"},{"a":[14,"a"],"b":[14,"+"],"col":"rojo"}]},{"id":"darlington","title":"F7 · Sensor táctil (Darlington)","desc":"Dos transistores encadenados amplifican la corriente del dedo.","parts":[{"k":"R","name":"R1","pins":[[3,"b"],[7,"b"]],"val":1000},{"k":"PAD","name":"DEDO A","pins":[[7,"a"]],"val":"DEDO A"},{"k":"NPN","name":"T1","pins":[[9,"e"],[10,"e"],[11,"e"]]},{"k":"PAD","name":"DEDO B","pins":[[10,"a"]],"val":"DEDO B"},{"k":"NPN","name":"T2","pins":[[13,"e"],[14,"e"],[15,"e"]]},{"k":"LED","name":"LED1","pins":[[19,"e"],[20,"e"]],"color":"rojo"},{"k":"R","name":"R2","pins":[[23,"b"],[19,"b"]],"val":330}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[9,"a"],"b":[14,"a"],"col":"morado"},{"a":[13,"a"],"b":[13,"-"],"col":"negro"},{"a":[11,"b"],"b":[15,"b"],"col":"naranja"},{"a":[15,"c"],"b":[20,"c"],"col":"naranja"},{"a":[23,"a"],"b":[23,"+"],"col":"rojo"}]},{"id":"oscuridad","title":"F8 · Detector de oscuridad","desc":"LDR + transistor: el LED se enciende de noche.","parts":[{"k":"R","name":"R1","pins":[[3,"b"],[7,"b"]],"val":100000},{"k":"LDR","name":"LDR1","pins":[[7,"e"],[9,"e"]]},{"k":"NPN","name":"T1","pins":[[11,"e"],[12,"e"],[13,"e"]]},{"k":"LED","name":"LED1","pins":[[16,"e"],[17,"e"]],"color":"rojo"},{"k":"R","name":"R2","pins":[[19,"b"],[16,"b"]],"val":330}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[9,"a"],"b":[9,"-"],"col":"negro"},{"a":[7,"a"],"b":[12,"a"],"col":"verde"},{"a":[11,"b"],"b":[11,"-"],"col":"negro"},{"a":[13,"c"],"b":[17,"c"],"col":"naranja"},{"a":[19,"a"],"b":[19,"+"],"col":"rojo"}]},{"id":"ntc","title":"F9 · Termostato con NTC","desc":"El termistor controla el transistor según la temperatura.","parts":[{"k":"NTC","name":"NTC1","pins":[[3,"e"],[5,"e"]],"val":10000},{"k":"POT","name":"P1","pins":[[7,"e"],[8,"d"],[9,"e"]],"val":10000},{"k":"NPN","name":"T1","pins":[[12,"e"],[13,"e"],[14,"e"]]},{"k":"LED","name":"LED1","pins":[[18,"e"],[19,"e"]],"color":"rojo"},{"k":"R","name":"R2","pins":[[21,"b"],[18,"b"]],"val":330}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[5,"b"],"b":[7,"b"],"col":"amarillo"},{"a":[8,"a"],"b":[8,"-"],"col":"negro"},{"a":[5,"a"],"b":[13,"a"],"col":"verde"},{"a":[12,"b"],"b":[12,"-"],"col":"negro"},{"a":[14,"c"],"b":[19,"c"],"col":"naranja"},{"a":[21,"a"],"b":[21,"+"],"col":"rojo"}]},{"id":"escalera","title":"F10 · Luz de escalera","desc":"Pulsa y la luz se apaga sola al rato.","parts":[{"k":"BTN","name":"SW1","pins":[[5,"e"],[5,"f"],[3,"e"],[3,"f"]]},{"k":"R","name":"R1","pins":[[5,"b"],[9,"b"]],"val":100},{"k":"CAP","name":"C1","pins":[[9,"e"],[10,"e"]],"val":100},{"k":"R","name":"R2","pins":[[9,"a"],[14,"a"]],"val":10000},{"k":"NPN","name":"T1","pins":[[13,"e"],[14,"e"],[15,"e"]]},{"k":"LED","name":"LED1","pins":[[19,"e"],[20,"e"]],"color":"rojo"},{"k":"R","name":"R3","pins":[[22,"b"],[19,"b"]],"val":330}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[10,"a"],"b":[10,"-"],"col":"negro"},{"a":[13,"b"],"b":[13,"-"],"col":"negro"},{"a":[15,"c"],"b":[20,"c"],"col":"naranja"},{"a":[22,"a"],"b":[22,"+"],"col":"rojo"}]},{"id":"opto","title":"F11 · Optoacoplador 4N35","desc":"Dos circuitos unidos solo por luz.","parts":[{"k":"BTN","name":"SW1","pins":[[5,"e"],[5,"f"],[3,"e"],[3,"f"]]},{"k":"R","name":"R1","pins":[[5,"h"],[10,"h"]],"val":330},{"k":"OPTO","name":"U1","pins":[[10,"f"],[11,"f"],[12,"f"],[12,"e"],[11,"e"],[10,"e"]]},{"k":"LED","name":"LED1","pins":[[14,"e"],[15,"e"]],"color":"verde"},{"k":"R","name":"R2","pins":[[17,"a"],[14,"a"]],"val":330}],"wires":[{"a":[3,"i"],"b":[3,"B+"],"col":"rojo"},{"a":[11,"i"],"b":[11,"B-"],"col":"negro"},{"a":[12,"a"],"b":[12,"-"],"col":"negro"},{"a":[11,"c"],"b":[15,"c"],"col":"naranja"},{"a":[17,"b"],"b":[17,"+"],"col":"rojo"}]},{"id":"not","title":"Puerta NOT con transistor","desc":"La salida es lo contrario de la entrada.","parts":[{"k":"R","name":"R1","pins":[[16,"b"],[13,"b"]],"val":10000},{"k":"NPN","name":"T1","pins":[[11,"e"],[12,"e"],[13,"e"]]},{"k":"R","name":"R2","pins":[[12,"b"],[8,"b"]],"val":5100},{"k":"BTN","name":"SW1","pins":[[8,"e"],[8,"f"],[6,"e"],[6,"f"]]}],"wires":[{"a":[6,"a"],"b":[6,"+"],"col":"rojo"},{"a":[16,"a"],"b":[16,"+"],"col":"rojo"},{"a":[11,"a"],"b":[11,"-"],"col":"negro"}]},{"id":"nand","title":"Puerta NAND con transistores","desc":"Dos transistores en serie.","parts":[{"k":"R","name":"R2","pins":[[12,"b"],[8,"b"]],"val":5100},{"k":"BTN","name":"SW1","pins":[[8,"e"],[8,"f"],[6,"e"],[6,"f"]]},{"k":"NPN","name":"T1","pins":[[11,"e"],[12,"e"],[13,"e"]]},{"k":"R","name":"R1","pins":[[13,"c"],[15,"c"]],"val":10000},{"k":"NPN","name":"T2","pins":[[17,"e"],[18,"e"],[19,"e"]]},{"k":"R","name":"R3","pins":[[18,"c"],[22,"c"]],"val":5100},{"k":"BTN","name":"SW2","pins":[[22,"e"],[22,"f"],[24,"e"],[24,"f"]]}],"wires":[{"a":[6,"a"],"b":[6,"+"],"col":"rojo"},{"a":[24,"a"],"b":[24,"+"],"col":"rojo"},{"a":[15,"a"],"b":[15,"+"],"col":"rojo"},{"a":[11,"a"],"b":[19,"a"],"col":"naranja"},{"a":[17,"b"],"b":[17,"-"],"col":"negro"}]},{"id":"estrella","title":"Estrella de Navidad · pulsar y apagado lento","desc":"Controlador de la estrella con pulsador.","parts":[{"k":"BTN","name":"SW1","pins":[[5,"e"],[5,"f"],[3,"e"],[3,"f"]]},{"k":"R","name":"R1","pins":[[5,"b"],[9,"b"]],"val":100},{"k":"CAP","name":"C1","pins":[[9,"e"],[10,"e"]],"val":100},{"k":"CAP","name":"C2","pins":[[9,"d"],[10,"d"]],"val":100},{"k":"R","name":"R2","pins":[[9,"a"],[14,"a"]],"val":10000},{"k":"NPN","name":"T1","pins":[[13,"e"],[14,"e"],[15,"e"]]},{"k":"PAD","name":"ESTRELLA −","pins":[[15,"c"]],"val":"ESTRELLA −"},{"k":"PAD","name":"ESTRELLA +","pins":[[18,"b"]],"val":"ESTRELLA +"}],"wires":[{"a":[3,"a"],"b":[3,"+"],"col":"rojo"},{"a":[10,"a"],"b":[10,"-"],"col":"negro"},{"a":[13,"b"],"b":[13,"-"],"col":"negro"},{"a":[18,"a"],"b":[18,"+"],"col":"rojo"}]},{"id":"estrella-ciclica","title":"Estrella cíclica con LDR (extra)","desc":"Oscilador de dos transistores + interruptor de noche con LDR + controlador de la estrella.","parts":[{"k":"NPN","name":"Q1","pins":[[4,"e"],[5,"e"],[6,"e"]]},{"k":"R","name":"Rc1","pins":[[6,"b"],[8,"b"]],"val":1000},{"k":"R","name":"Rb1","pins":[[5,"c"],[8,"c"]],"val":100000},{"k":"NPN","name":"Q2","pins":[[10,"e"],[11,"e"],[12,"e"]]},{"k":"R","name":"Rc2","pins":[[12,"b"],[14,"b"]],"val":1000},{"k":"R","name":"Rb2","pins":[[11,"c"],[14,"c"]],"val":100000},{"k":"DIODE","name":"D1","pins":[[12,"d"],[13,"d"]]},{"k":"R","name":"R1","pins":[[13,"e"],[15,"e"]],"val":100},{"k":"CAP","name":"C1","pins":[[17,"e"],[18,"e"]],"val":10},{"k":"CAP","name":"C2a","pins":[[20,"e"],[21,"e"]],"val":100},{"k":"CAP","name":"C2b","pins":[[20,"d"],[21,"d"]],"val":100},{"k":"NPN","name":"T4","pins":[[29,"e"],[30,"e"],[31,"e"]]},{"k":"R","name":"Rt","pins":[[30,"c"],[28,"c"]],"val":5100},{"k":"LDR","name":"LDR1","pins":[[30,"b"],[33,"b"]]},{"k":"CAP","name":"Cb1","pins":[[37,"e"],[38,"e"]],"val":100},{"k":"CAP","name":"Cb2","pins":[[37,"d"],[38,"d"]],"val":100},{"k":"R","name":"R2","pins":[[37,"a"],[42,"a"]],"val":10000},{"k":"NPN","name":"T1","pins":[[41,"e"],[42,"e"],[43,"e"]]},{"k":"PAD","name":"ESTRELLA −","pins":[[43,"c"]],"val":"ESTRELLA −"},{"k":"PAD","name":"ESTRELLA +","pins":[[45,"b"]],"val":"ESTRELLA +"}],"wires":[{"a":[4,"a"],"b":[4,"-"],"col":"negro"},{"a":[8,"a"],"b":[8,"+"],"col":"rojo"},{"a":[10,"a"],"b":[10,"-"],"col":"negro"},{"a":[14,"a"],"b":[14,"+"],"col":"rojo"},{"a":[6,"a"],"b":[17,"a"],"col":"amarillo"},{"a":[11,"a"],"b":[18,"a"],"col":"verde"},{"a":[12,"a"],"b":[20,"a"],"col":"azul"},{"a":[5,"a"],"b":[21,"a"],"col":"morado"},{"a":[29,"a"],"b":[29,"-"],"col":"negro"},{"a":[28,"a"],"b":[28,"-"],"col":"negro"},{"a":[33,"a"],"b":[33,"+"],"col":"rojo"},{"a":[31,"a"],"b":[37,"b"],"col":"verde"},{"a":[38,"a"],"b":[38,"-"],"col":"negro"},{"a":[41,"b"],"b":[41,"-"],"col":"negro"},{"a":[45,"a"],"b":[45,"+"],"col":"rojo"},{"a":[15,"c"],"b":[37,"c"],"col":"naranja"}]}];
+const TALLER_EJ = [
+{
+"id": "led",
+"title": "F2 · LED con resistencia",
+"desc": "El circuito más sencillo: pila, resistencia y LED.",
+"parts": [
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+3,
+"b"
+],
+[
+8,
+"b"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+8,
+"e"
+],
+[
+9,
+"e"
+]
+],
+"color": "rojo"
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+9,
+"a"
+],
+"b": [
+9,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "divisor",
+"title": "F3 · Divisor de tensión",
+"desc": "Dos resistencias en serie reparten los 5 V.",
+"parts": [
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+3,
+"b"
+],
+[
+8,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+8,
+"c"
+],
+[
+13,
+"c"
+]
+],
+"val": 10000
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+13,
+"a"
+],
+"b": [
+13,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "potenciometro",
+"title": "F3 · Divisor con potenciómetro",
+"desc": "La resistencia de abajo se puede girar.",
+"parts": [
+{
+"k": "POT",
+"name": "P1",
+"pins": [
+[
+4,
+"e"
+],
+[
+6,
+"d"
+],
+[
+8,
+"e"
+]
+],
+"val": 10000
+}
+],
+"wires": [
+{
+"a": [
+4,
+"a"
+],
+"b": [
+4,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+8,
+"a"
+],
+"b": [
+8,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "ldr",
+"title": "F4 · Sensor de luz (LDR)",
+"desc": "El LDR cambia su resistencia con la luz.",
+"parts": [
+{
+"k": "LDR",
+"name": "LDR1",
+"pins": [
+[
+3,
+"e"
+],
+[
+5,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+5,
+"b"
+],
+[
+10,
+"b"
+]
+],
+"val": 10000
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "rc",
+"title": "F5 · Carga de un condensador (RC)",
+"desc": "El condensador se carga a través de una resistencia.",
+"parts": [
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+3,
+"b"
+],
+[
+9,
+"b"
+]
+],
+"val": 100000
+},
+{
+"k": "CAP",
+"name": "C1",
+"pins": [
+[
+9,
+"e"
+],
+[
+10,
+"e"
+]
+],
+"val": 100
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "transistor",
+"title": "F6 · Transistor como interruptor",
+"desc": "Una corriente pequeña en la base gobierna una grande.",
+"parts": [
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+17,
+"b"
+],
+[
+14,
+"b"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+14,
+"e"
+],
+[
+15,
+"e"
+]
+],
+"color": "rojo"
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+11,
+"e"
+],
+[
+12,
+"e"
+],
+[
+13,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+8,
+"b"
+]
+],
+"val": 5100
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+8,
+"e"
+],
+[
+8,
+"f"
+],
+[
+6,
+"e"
+],
+[
+6,
+"f"
+]
+]
+}
+],
+"wires": [
+{
+"a": [
+17,
+"a"
+],
+"b": [
+17,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+13,
+"a"
+],
+"b": [
+15,
+"a"
+],
+"col": "naranja"
+},
+{
+"a": [
+11,
+"a"
+],
+"b": [
+11,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "timbre",
+"title": "F7 · Timbre",
+"desc": "Pulsador, transistor y zumbador.",
+"parts": [
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+6,
+"e"
+],
+[
+6,
+"f"
+],
+[
+4,
+"e"
+],
+[
+4,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+10,
+"b"
+],
+[
+6,
+"b"
+]
+],
+"val": 1000
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+9,
+"e"
+],
+[
+10,
+"e"
+],
+[
+11,
+"e"
+]
+]
+},
+{
+"k": "BUZ",
+"name": "BZ1",
+"pins": [
+[
+14,
+"e"
+],
+[
+17,
+"e"
+]
+],
+"val": "activo"
+}
+],
+"wires": [
+{
+"a": [
+4,
+"a"
+],
+"b": [
+4,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+9,
+"a"
+],
+"b": [
+9,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+11,
+"b"
+],
+"b": [
+17,
+"b"
+],
+"col": "naranja"
+},
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"+"
+],
+"col": "rojo"
+}
+]
+},
+{
+"id": "darlington",
+"title": "F7 · Sensor táctil (Darlington)",
+"desc": "Dos transistores encadenados amplifican la corriente del dedo.",
+"parts": [
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+3,
+"b"
+],
+[
+7,
+"b"
+]
+],
+"val": 1000
+},
+{
+"k": "PAD",
+"name": "DEDO A",
+"pins": [
+[
+7,
+"a"
+]
+],
+"val": "DEDO A"
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+9,
+"e"
+],
+[
+10,
+"e"
+],
+[
+11,
+"e"
+]
+]
+},
+{
+"k": "PAD",
+"name": "DEDO B",
+"pins": [
+[
+10,
+"a"
+]
+],
+"val": "DEDO B"
+},
+{
+"k": "NPN",
+"name": "T2",
+"pins": [
+[
+13,
+"e"
+],
+[
+14,
+"e"
+],
+[
+15,
+"e"
+]
+]
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+19,
+"e"
+],
+[
+20,
+"e"
+]
+],
+"color": "rojo"
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+23,
+"b"
+],
+[
+19,
+"b"
+]
+],
+"val": 330
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+9,
+"a"
+],
+"b": [
+14,
+"a"
+],
+"col": "morado"
+},
+{
+"a": [
+13,
+"a"
+],
+"b": [
+13,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+11,
+"b"
+],
+"b": [
+15,
+"b"
+],
+"col": "naranja"
+},
+{
+"a": [
+15,
+"c"
+],
+"b": [
+20,
+"c"
+],
+"col": "naranja"
+},
+{
+"a": [
+23,
+"a"
+],
+"b": [
+23,
+"+"
+],
+"col": "rojo"
+}
+]
+},
+{
+"id": "oscuridad",
+"title": "F8 · Detector de oscuridad",
+"desc": "LDR + transistor: el LED se enciende de noche.",
+"parts": [
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+3,
+"b"
+],
+[
+7,
+"b"
+]
+],
+"val": 100000
+},
+{
+"k": "LDR",
+"name": "LDR1",
+"pins": [
+[
+7,
+"e"
+],
+[
+9,
+"e"
+]
+]
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+11,
+"e"
+],
+[
+12,
+"e"
+],
+[
+13,
+"e"
+]
+]
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+16,
+"e"
+],
+[
+17,
+"e"
+]
+],
+"color": "rojo"
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+19,
+"b"
+],
+[
+16,
+"b"
+]
+],
+"val": 330
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+9,
+"a"
+],
+"b": [
+9,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+7,
+"a"
+],
+"b": [
+12,
+"a"
+],
+"col": "verde"
+},
+{
+"a": [
+11,
+"b"
+],
+"b": [
+11,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+13,
+"c"
+],
+"b": [
+17,
+"c"
+],
+"col": "naranja"
+},
+{
+"a": [
+19,
+"a"
+],
+"b": [
+19,
+"+"
+],
+"col": "rojo"
+}
+]
+},
+{
+"id": "ntc",
+"title": "F9 · Termostato con NTC",
+"desc": "El termistor controla el transistor según la temperatura.",
+"parts": [
+{
+"k": "NTC",
+"name": "NTC1",
+"pins": [
+[
+3,
+"e"
+],
+[
+5,
+"e"
+]
+],
+"val": 10000
+},
+{
+"k": "POT",
+"name": "P1",
+"pins": [
+[
+7,
+"e"
+],
+[
+8,
+"d"
+],
+[
+9,
+"e"
+]
+],
+"val": 10000
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+12,
+"e"
+],
+[
+13,
+"e"
+],
+[
+14,
+"e"
+]
+]
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+18,
+"e"
+],
+[
+19,
+"e"
+]
+],
+"color": "rojo"
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+21,
+"b"
+],
+[
+18,
+"b"
+]
+],
+"val": 330
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+5,
+"b"
+],
+"b": [
+7,
+"b"
+],
+"col": "amarillo"
+},
+{
+"a": [
+8,
+"a"
+],
+"b": [
+8,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+5,
+"a"
+],
+"b": [
+13,
+"a"
+],
+"col": "verde"
+},
+{
+"a": [
+12,
+"b"
+],
+"b": [
+12,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+14,
+"c"
+],
+"b": [
+19,
+"c"
+],
+"col": "naranja"
+},
+{
+"a": [
+21,
+"a"
+],
+"b": [
+21,
+"+"
+],
+"col": "rojo"
+}
+]
+},
+{
+"id": "escalera",
+"title": "F10 · Luz de escalera",
+"desc": "Pulsa y la luz se apaga sola al rato.",
+"parts": [
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+5,
+"e"
+],
+[
+5,
+"f"
+],
+[
+3,
+"e"
+],
+[
+3,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+5,
+"b"
+],
+[
+9,
+"b"
+]
+],
+"val": 100
+},
+{
+"k": "CAP",
+"name": "C1",
+"pins": [
+[
+9,
+"e"
+],
+[
+10,
+"e"
+]
+],
+"val": 100
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+9,
+"a"
+],
+[
+14,
+"a"
+]
+],
+"val": 10000
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+13,
+"e"
+],
+[
+14,
+"e"
+],
+[
+15,
+"e"
+]
+]
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+19,
+"e"
+],
+[
+20,
+"e"
+]
+],
+"color": "rojo"
+},
+{
+"k": "R",
+"name": "R3",
+"pins": [
+[
+22,
+"b"
+],
+[
+19,
+"b"
+]
+],
+"val": 330
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+13,
+"b"
+],
+"b": [
+13,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+15,
+"c"
+],
+"b": [
+20,
+"c"
+],
+"col": "naranja"
+},
+{
+"a": [
+22,
+"a"
+],
+"b": [
+22,
+"+"
+],
+"col": "rojo"
+}
+]
+},
+{
+"id": "opto",
+"title": "F11 · Optoacoplador 4N35",
+"desc": "Dos circuitos unidos solo por luz.",
+"parts": [
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+5,
+"e"
+],
+[
+5,
+"f"
+],
+[
+3,
+"e"
+],
+[
+3,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+5,
+"h"
+],
+[
+10,
+"h"
+]
+],
+"val": 330
+},
+{
+"k": "OPTO",
+"name": "U1",
+"pins": [
+[
+10,
+"f"
+],
+[
+11,
+"f"
+],
+[
+12,
+"f"
+],
+[
+12,
+"e"
+],
+[
+11,
+"e"
+],
+[
+10,
+"e"
+]
+]
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+14,
+"e"
+],
+[
+15,
+"e"
+]
+],
+"color": "verde"
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+17,
+"a"
+],
+[
+14,
+"a"
+]
+],
+"val": 330
+}
+],
+"wires": [
+{
+"a": [
+3,
+"i"
+],
+"b": [
+3,
+"B+"
+],
+"col": "rojo"
+},
+{
+"a": [
+11,
+"i"
+],
+"b": [
+11,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+12,
+"a"
+],
+"b": [
+12,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+11,
+"c"
+],
+"b": [
+15,
+"c"
+],
+"col": "naranja"
+},
+{
+"a": [
+17,
+"b"
+],
+"b": [
+17,
+"+"
+],
+"col": "rojo"
+}
+]
+},
+{
+"id": "not",
+"title": "Puerta NOT con transistor",
+"desc": "La salida es lo contrario de la entrada.",
+"parts": [
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+16,
+"b"
+],
+[
+13,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+11,
+"e"
+],
+[
+12,
+"e"
+],
+[
+13,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+8,
+"b"
+]
+],
+"val": 5100
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+8,
+"e"
+],
+[
+8,
+"f"
+],
+[
+6,
+"e"
+],
+[
+6,
+"f"
+]
+]
+}
+],
+"wires": [
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+16,
+"a"
+],
+"b": [
+16,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+11,
+"a"
+],
+"b": [
+11,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "nand",
+"title": "Puerta NAND con transistores",
+"desc": "Dos transistores en serie.",
+"parts": [
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+8,
+"b"
+]
+],
+"val": 5100
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+8,
+"e"
+],
+[
+8,
+"f"
+],
+[
+6,
+"e"
+],
+[
+6,
+"f"
+]
+]
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+11,
+"e"
+],
+[
+12,
+"e"
+],
+[
+13,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+13,
+"c"
+],
+[
+15,
+"c"
+]
+],
+"val": 10000
+},
+{
+"k": "NPN",
+"name": "T2",
+"pins": [
+[
+17,
+"e"
+],
+[
+18,
+"e"
+],
+[
+19,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "R3",
+"pins": [
+[
+18,
+"c"
+],
+[
+22,
+"c"
+]
+],
+"val": 5100
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+22,
+"e"
+],
+[
+22,
+"f"
+],
+[
+24,
+"e"
+],
+[
+24,
+"f"
+]
+]
+}
+],
+"wires": [
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+24,
+"a"
+],
+"b": [
+24,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+15,
+"a"
+],
+"b": [
+15,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+11,
+"a"
+],
+"b": [
+19,
+"a"
+],
+"col": "naranja"
+},
+{
+"a": [
+17,
+"b"
+],
+"b": [
+17,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "estrella",
+"title": "Estrella de Navidad · pulsar y apagado lento",
+"desc": "Controlador de la estrella con pulsador.",
+"parts": [
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+5,
+"e"
+],
+[
+5,
+"f"
+],
+[
+3,
+"e"
+],
+[
+3,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+5,
+"b"
+],
+[
+9,
+"b"
+]
+],
+"val": 100
+},
+{
+"k": "CAP",
+"name": "C1",
+"pins": [
+[
+9,
+"e"
+],
+[
+10,
+"e"
+]
+],
+"val": 100
+},
+{
+"k": "CAP",
+"name": "C2",
+"pins": [
+[
+9,
+"d"
+],
+[
+10,
+"d"
+]
+],
+"val": 100
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+9,
+"a"
+],
+[
+14,
+"a"
+]
+],
+"val": 10000
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+13,
+"e"
+],
+[
+14,
+"e"
+],
+[
+15,
+"e"
+]
+]
+},
+{
+"k": "PAD",
+"name": "ESTRELLA −",
+"pins": [
+[
+15,
+"c"
+]
+],
+"val": "ESTRELLA −"
+},
+{
+"k": "PAD",
+"name": "ESTRELLA +",
+"pins": [
+[
+18,
+"b"
+]
+],
+"val": "ESTRELLA +"
+}
+],
+"wires": [
+{
+"a": [
+3,
+"a"
+],
+"b": [
+3,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+13,
+"b"
+],
+"b": [
+13,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+18,
+"a"
+],
+"b": [
+18,
+"+"
+],
+"col": "rojo"
+}
+]
+},
+{
+"id": "estrella-ciclica",
+"title": "Estrella cíclica con LDR (extra)",
+"desc": "Oscilador de dos transistores + interruptor de noche con LDR + controlador de la estrella.",
+"parts": [
+{
+"k": "NPN",
+"name": "Q1",
+"pins": [
+[
+4,
+"e"
+],
+[
+5,
+"e"
+],
+[
+6,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "Rc1",
+"pins": [
+[
+6,
+"b"
+],
+[
+8,
+"b"
+]
+],
+"val": 1000
+},
+{
+"k": "R",
+"name": "Rb1",
+"pins": [
+[
+5,
+"c"
+],
+[
+8,
+"c"
+]
+],
+"val": 100000
+},
+{
+"k": "NPN",
+"name": "Q2",
+"pins": [
+[
+10,
+"e"
+],
+[
+11,
+"e"
+],
+[
+12,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "Rc2",
+"pins": [
+[
+12,
+"b"
+],
+[
+14,
+"b"
+]
+],
+"val": 1000
+},
+{
+"k": "R",
+"name": "Rb2",
+"pins": [
+[
+11,
+"c"
+],
+[
+14,
+"c"
+]
+],
+"val": 100000
+},
+{
+"k": "DIODE",
+"name": "D1",
+"pins": [
+[
+12,
+"d"
+],
+[
+13,
+"d"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+13,
+"e"
+],
+[
+15,
+"e"
+]
+],
+"val": 100
+},
+{
+"k": "CAP",
+"name": "C1",
+"pins": [
+[
+17,
+"e"
+],
+[
+18,
+"e"
+]
+],
+"val": 10
+},
+{
+"k": "CAP",
+"name": "C2a",
+"pins": [
+[
+20,
+"e"
+],
+[
+21,
+"e"
+]
+],
+"val": 100
+},
+{
+"k": "CAP",
+"name": "C2b",
+"pins": [
+[
+20,
+"d"
+],
+[
+21,
+"d"
+]
+],
+"val": 100
+},
+{
+"k": "NPN",
+"name": "T4",
+"pins": [
+[
+29,
+"e"
+],
+[
+30,
+"e"
+],
+[
+31,
+"e"
+]
+]
+},
+{
+"k": "R",
+"name": "Rt",
+"pins": [
+[
+30,
+"c"
+],
+[
+28,
+"c"
+]
+],
+"val": 5100
+},
+{
+"k": "LDR",
+"name": "LDR1",
+"pins": [
+[
+30,
+"b"
+],
+[
+33,
+"b"
+]
+]
+},
+{
+"k": "CAP",
+"name": "Cb1",
+"pins": [
+[
+37,
+"e"
+],
+[
+38,
+"e"
+]
+],
+"val": 100
+},
+{
+"k": "CAP",
+"name": "Cb2",
+"pins": [
+[
+37,
+"d"
+],
+[
+38,
+"d"
+]
+],
+"val": 100
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+37,
+"a"
+],
+[
+42,
+"a"
+]
+],
+"val": 10000
+},
+{
+"k": "NPN",
+"name": "T1",
+"pins": [
+[
+41,
+"e"
+],
+[
+42,
+"e"
+],
+[
+43,
+"e"
+]
+]
+},
+{
+"k": "PAD",
+"name": "ESTRELLA −",
+"pins": [
+[
+43,
+"c"
+]
+],
+"val": "ESTRELLA −"
+},
+{
+"k": "PAD",
+"name": "ESTRELLA +",
+"pins": [
+[
+45,
+"b"
+]
+],
+"val": "ESTRELLA +"
+}
+],
+"wires": [
+{
+"a": [
+4,
+"a"
+],
+"b": [
+4,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+8,
+"a"
+],
+"b": [
+8,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+17,
+"a"
+],
+"col": "amarillo"
+},
+{
+"a": [
+11,
+"a"
+],
+"b": [
+18,
+"a"
+],
+"col": "verde"
+},
+{
+"a": [
+12,
+"a"
+],
+"b": [
+20,
+"a"
+],
+"col": "azul"
+},
+{
+"a": [
+5,
+"a"
+],
+"b": [
+21,
+"a"
+],
+"col": "morado"
+},
+{
+"a": [
+29,
+"a"
+],
+"b": [
+29,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+28,
+"a"
+],
+"b": [
+28,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+33,
+"a"
+],
+"b": [
+33,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+31,
+"a"
+],
+"b": [
+37,
+"b"
+],
+"col": "verde"
+},
+{
+"a": [
+38,
+"a"
+],
+"b": [
+38,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+41,
+"b"
+],
+"b": [
+41,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+45,
+"a"
+],
+"b": [
+45,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+15,
+"c"
+],
+"b": [
+37,
+"c"
+],
+"col": "naranja"
+}
+]
+},
+{
+"id": "puerta-and",
+"title": "Puerta AND con el chip 7408",
+"desc": "Dos pulsadores (A y B) y un LED. El LED solo se enciende si pulsas A Y B. Cambia el chip a 7432 (OR), 7400 (NAND) o 7486 (XOR) en las propiedades y comprueba su tabla de verdad.",
+"parts": [
+{
+"k": "IC",
+"name": "U1",
+"pins": [
+[
+24,
+"f"
+],
+[
+25,
+"f"
+],
+[
+26,
+"f"
+],
+[
+27,
+"f"
+],
+[
+28,
+"f"
+],
+[
+29,
+"f"
+],
+[
+30,
+"f"
+],
+[
+30,
+"e"
+],
+[
+29,
+"e"
+],
+[
+28,
+"e"
+],
+[
+27,
+"e"
+],
+[
+26,
+"e"
+],
+[
+25,
+"e"
+],
+[
+24,
+"e"
+]
+],
+"val": "7408",
+"fam": "HC"
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+4,
+"e"
+],
+[
+4,
+"f"
+],
+[
+2,
+"e"
+],
+[
+2,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+4,
+"b"
+],
+[
+6,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+12,
+"e"
+],
+[
+12,
+"f"
+],
+[
+10,
+"e"
+],
+[
+10,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+14,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "R",
+"name": "R3",
+"pins": [
+[
+26,
+"h"
+],
+[
+32,
+"h"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+32,
+"i"
+],
+[
+33,
+"i"
+]
+],
+"color": "rojo"
+}
+],
+"wires": [
+{
+"a": [
+24,
+"a"
+],
+"b": [
+24,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+30,
+"j"
+],
+"b": [
+30,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+2,
+"a"
+],
+"b": [
+2,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+4,
+"c"
+],
+"b": [
+24,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+12,
+"c"
+],
+"b": [
+25,
+"g"
+],
+"col": "verde"
+},
+{
+"a": [
+33,
+"j"
+],
+"b": [
+33,
+"B-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "puerta-not",
+"title": "Inversor NOT con el chip 7404",
+"desc": "Sin pulsar entra un 0 y el LED está encendido (sale un 1); al pulsar entra un 1 y el LED se apaga.",
+"parts": [
+{
+"k": "IC",
+"name": "U1",
+"pins": [
+[
+14,
+"f"
+],
+[
+15,
+"f"
+],
+[
+16,
+"f"
+],
+[
+17,
+"f"
+],
+[
+18,
+"f"
+],
+[
+19,
+"f"
+],
+[
+20,
+"f"
+],
+[
+20,
+"e"
+],
+[
+19,
+"e"
+],
+[
+18,
+"e"
+],
+[
+17,
+"e"
+],
+[
+16,
+"e"
+],
+[
+15,
+"e"
+],
+[
+14,
+"e"
+]
+],
+"val": "7404",
+"fam": "HC"
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+4,
+"e"
+],
+[
+4,
+"f"
+],
+[
+2,
+"e"
+],
+[
+2,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+4,
+"b"
+],
+[
+6,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+15,
+"h"
+],
+[
+21,
+"h"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+21,
+"i"
+],
+[
+22,
+"i"
+]
+],
+"color": "rojo"
+}
+],
+"wires": [
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+20,
+"j"
+],
+"b": [
+20,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+2,
+"a"
+],
+"b": [
+2,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+4,
+"c"
+],
+"b": [
+14,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+22,
+"j"
+],
+"b": [
+22,
+"B-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "nand-and",
+"title": "AND construida con dos NAND (7400)",
+"desc": "La NAND es una puerta universal: una segunda NAND con las entradas unidas hace de NOT y convierte la NAND en AND.",
+"parts": [
+{
+"k": "IC",
+"name": "U1",
+"pins": [
+[
+24,
+"f"
+],
+[
+25,
+"f"
+],
+[
+26,
+"f"
+],
+[
+27,
+"f"
+],
+[
+28,
+"f"
+],
+[
+29,
+"f"
+],
+[
+30,
+"f"
+],
+[
+30,
+"e"
+],
+[
+29,
+"e"
+],
+[
+28,
+"e"
+],
+[
+27,
+"e"
+],
+[
+26,
+"e"
+],
+[
+25,
+"e"
+],
+[
+24,
+"e"
+]
+],
+"val": "7400",
+"fam": "HC"
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+4,
+"e"
+],
+[
+4,
+"f"
+],
+[
+2,
+"e"
+],
+[
+2,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+4,
+"b"
+],
+[
+6,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+12,
+"e"
+],
+[
+12,
+"f"
+],
+[
+10,
+"e"
+],
+[
+10,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+14,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "R",
+"name": "R3",
+"pins": [
+[
+29,
+"h"
+],
+[
+35,
+"h"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+35,
+"i"
+],
+[
+36,
+"i"
+]
+],
+"color": "rojo"
+}
+],
+"wires": [
+{
+"a": [
+24,
+"a"
+],
+"b": [
+24,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+30,
+"j"
+],
+"b": [
+30,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+2,
+"a"
+],
+"b": [
+2,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+4,
+"c"
+],
+"b": [
+24,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+12,
+"c"
+],
+"b": [
+25,
+"g"
+],
+"col": "verde"
+},
+{
+"a": [
+26,
+"h"
+],
+"b": [
+27,
+"h"
+],
+"col": "naranja"
+},
+{
+"a": [
+26,
+"i"
+],
+"b": [
+28,
+"i"
+],
+"col": "naranja"
+},
+{
+"a": [
+36,
+"j"
+],
+"b": [
+36,
+"B-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "semisumador",
+"title": "Semisumador: XOR + AND (7486 y 7408)",
+"desc": "Suma dos bits A y B. LED rojo = suma (XOR), LED verde = llevada (AND). Con A=B=1 salen suma 0 y llevada 1: 1+1 = 10 en binario.",
+"parts": [
+{
+"k": "IC",
+"name": "U1",
+"pins": [
+[
+24,
+"f"
+],
+[
+25,
+"f"
+],
+[
+26,
+"f"
+],
+[
+27,
+"f"
+],
+[
+28,
+"f"
+],
+[
+29,
+"f"
+],
+[
+30,
+"f"
+],
+[
+30,
+"e"
+],
+[
+29,
+"e"
+],
+[
+28,
+"e"
+],
+[
+27,
+"e"
+],
+[
+26,
+"e"
+],
+[
+25,
+"e"
+],
+[
+24,
+"e"
+]
+],
+"val": "7486",
+"fam": "HC"
+},
+{
+"k": "IC",
+"name": "U2",
+"pins": [
+[
+40,
+"f"
+],
+[
+41,
+"f"
+],
+[
+42,
+"f"
+],
+[
+43,
+"f"
+],
+[
+44,
+"f"
+],
+[
+45,
+"f"
+],
+[
+46,
+"f"
+],
+[
+46,
+"e"
+],
+[
+45,
+"e"
+],
+[
+44,
+"e"
+],
+[
+43,
+"e"
+],
+[
+42,
+"e"
+],
+[
+41,
+"e"
+],
+[
+40,
+"e"
+]
+],
+"val": "7408",
+"fam": "HC"
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+4,
+"e"
+],
+[
+4,
+"f"
+],
+[
+2,
+"e"
+],
+[
+2,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+4,
+"b"
+],
+[
+6,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+12,
+"e"
+],
+[
+12,
+"f"
+],
+[
+10,
+"e"
+],
+[
+10,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+14,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "R",
+"name": "R3",
+"pins": [
+[
+26,
+"h"
+],
+[
+32,
+"h"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+32,
+"i"
+],
+[
+33,
+"i"
+]
+],
+"color": "rojo"
+},
+{
+"k": "R",
+"name": "R4",
+"pins": [
+[
+42,
+"h"
+],
+[
+48,
+"h"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED2",
+"pins": [
+[
+48,
+"i"
+],
+[
+49,
+"i"
+]
+],
+"color": "verde"
+}
+],
+"wires": [
+{
+"a": [
+24,
+"a"
+],
+"b": [
+24,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+30,
+"j"
+],
+"b": [
+30,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+40,
+"a"
+],
+"b": [
+40,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+46,
+"j"
+],
+"b": [
+46,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+2,
+"a"
+],
+"b": [
+2,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+4,
+"c"
+],
+"b": [
+24,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+24,
+"h"
+],
+"b": [
+40,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+12,
+"c"
+],
+"b": [
+25,
+"g"
+],
+"col": "verde"
+},
+{
+"a": [
+25,
+"h"
+],
+"b": [
+41,
+"g"
+],
+"col": "verde"
+},
+{
+"a": [
+33,
+"j"
+],
+"b": [
+33,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+49,
+"j"
+],
+"b": [
+49,
+"B-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "mayoria",
+"title": "Función mayoría: 3 AND + 2 OR (práctica 12)",
+"desc": "F = A·B + A·C + B·C: el LED se enciende cuando hay al menos dos pulsadores apretados. Tres puertas AND (7408) y dos OR (7432).",
+"parts": [
+{
+"k": "IC",
+"name": "U1",
+"pins": [
+[
+24,
+"f"
+],
+[
+25,
+"f"
+],
+[
+26,
+"f"
+],
+[
+27,
+"f"
+],
+[
+28,
+"f"
+],
+[
+29,
+"f"
+],
+[
+30,
+"f"
+],
+[
+30,
+"e"
+],
+[
+29,
+"e"
+],
+[
+28,
+"e"
+],
+[
+27,
+"e"
+],
+[
+26,
+"e"
+],
+[
+25,
+"e"
+],
+[
+24,
+"e"
+]
+],
+"val": "7408",
+"fam": "HC"
+},
+{
+"k": "IC",
+"name": "U2",
+"pins": [
+[
+40,
+"f"
+],
+[
+41,
+"f"
+],
+[
+42,
+"f"
+],
+[
+43,
+"f"
+],
+[
+44,
+"f"
+],
+[
+45,
+"f"
+],
+[
+46,
+"f"
+],
+[
+46,
+"e"
+],
+[
+45,
+"e"
+],
+[
+44,
+"e"
+],
+[
+43,
+"e"
+],
+[
+42,
+"e"
+],
+[
+41,
+"e"
+],
+[
+40,
+"e"
+]
+],
+"val": "7432",
+"fam": "HC"
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+4,
+"e"
+],
+[
+4,
+"f"
+],
+[
+2,
+"e"
+],
+[
+2,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+4,
+"b"
+],
+[
+6,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+12,
+"e"
+],
+[
+12,
+"f"
+],
+[
+10,
+"e"
+],
+[
+10,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+14,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "BTN",
+"name": "SW3",
+"pins": [
+[
+20,
+"e"
+],
+[
+20,
+"f"
+],
+[
+18,
+"e"
+],
+[
+18,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R3",
+"pins": [
+[
+20,
+"b"
+],
+[
+22,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "R",
+"name": "R4",
+"pins": [
+[
+45,
+"h"
+],
+[
+51,
+"h"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+51,
+"i"
+],
+[
+52,
+"i"
+]
+],
+"color": "rojo"
+}
+],
+"wires": [
+{
+"a": [
+24,
+"a"
+],
+"b": [
+24,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+30,
+"j"
+],
+"b": [
+30,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+40,
+"a"
+],
+"b": [
+40,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+46,
+"j"
+],
+"b": [
+46,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+2,
+"a"
+],
+"b": [
+2,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+18,
+"a"
+],
+"b": [
+18,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+22,
+"a"
+],
+"b": [
+22,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+4,
+"c"
+],
+"b": [
+24,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+24,
+"h"
+],
+"b": [
+27,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+12,
+"c"
+],
+"b": [
+25,
+"g"
+],
+"col": "verde"
+},
+{
+"a": [
+25,
+"h"
+],
+"b": [
+28,
+"b"
+],
+"col": "verde"
+},
+{
+"a": [
+20,
+"c"
+],
+"b": [
+28,
+"g"
+],
+"col": "morado"
+},
+{
+"a": [
+28,
+"h"
+],
+"b": [
+29,
+"b"
+],
+"col": "morado"
+},
+{
+"a": [
+26,
+"g"
+],
+"b": [
+40,
+"g"
+],
+"col": "naranja"
+},
+{
+"a": [
+29,
+"g"
+],
+"b": [
+41,
+"g"
+],
+"col": "naranja"
+},
+{
+"a": [
+42,
+"h"
+],
+"b": [
+43,
+"h"
+],
+"col": "blanco"
+},
+{
+"a": [
+30,
+"a"
+],
+"b": [
+44,
+"g"
+],
+"col": "naranja"
+},
+{
+"a": [
+52,
+"j"
+],
+"b": [
+52,
+"B-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "latch",
+"title": "Memoria de 1 bit: biestable SR con NAND",
+"desc": "Dos NAND cruzadas. Pulsar S (reposo = 1, pulsado = 0) enciende el LED rojo (Q=1) y se queda así al soltar; pulsar R lo borra (Q=0, se enciende el verde).",
+"parts": [
+{
+"k": "IC",
+"name": "U1",
+"pins": [
+[
+24,
+"f"
+],
+[
+25,
+"f"
+],
+[
+26,
+"f"
+],
+[
+27,
+"f"
+],
+[
+28,
+"f"
+],
+[
+29,
+"f"
+],
+[
+30,
+"f"
+],
+[
+30,
+"e"
+],
+[
+29,
+"e"
+],
+[
+28,
+"e"
+],
+[
+27,
+"e"
+],
+[
+26,
+"e"
+],
+[
+25,
+"e"
+],
+[
+24,
+"e"
+]
+],
+"val": "7400",
+"fam": "HC"
+},
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+4,
+"e"
+],
+[
+4,
+"f"
+],
+[
+2,
+"e"
+],
+[
+2,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+4,
+"b"
+],
+[
+6,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+12,
+"e"
+],
+[
+12,
+"f"
+],
+[
+10,
+"e"
+],
+[
+10,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R2",
+"pins": [
+[
+12,
+"b"
+],
+[
+14,
+"b"
+]
+],
+"val": 10000
+},
+{
+"k": "R",
+"name": "R3",
+"pins": [
+[
+26,
+"i"
+],
+[
+32,
+"i"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+32,
+"j"
+],
+[
+33,
+"j"
+]
+],
+"color": "rojo"
+},
+{
+"k": "R",
+"name": "R4",
+"pins": [
+[
+29,
+"i"
+],
+[
+35,
+"i"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED2",
+"pins": [
+[
+35,
+"j"
+],
+[
+36,
+"j"
+]
+],
+"color": "verde"
+}
+],
+"wires": [
+{
+"a": [
+24,
+"a"
+],
+"b": [
+24,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+30,
+"j"
+],
+"b": [
+30,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+2,
+"a"
+],
+"b": [
+2,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+6,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+10,
+"a"
+],
+"b": [
+10,
+"-"
+],
+"col": "negro"
+},
+{
+"a": [
+14,
+"a"
+],
+"b": [
+14,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+4,
+"c"
+],
+"b": [
+24,
+"g"
+],
+"col": "amarillo"
+},
+{
+"a": [
+12,
+"c"
+],
+"b": [
+27,
+"g"
+],
+"col": "verde"
+},
+{
+"a": [
+26,
+"h"
+],
+"b": [
+28,
+"h"
+],
+"col": "naranja"
+},
+{
+"a": [
+29,
+"h"
+],
+"b": [
+25,
+"h"
+],
+"col": "naranja"
+},
+{
+"a": [
+33,
+"i"
+],
+"b": [
+33,
+"B-"
+],
+"col": "negro"
+},
+{
+"a": [
+36,
+"i"
+],
+"b": [
+36,
+"B-"
+],
+"col": "negro"
+}
+]
+}
+];
 
 function viewTaller(exId) {
   /* ---------- constantes y geometría ---------- */
@@ -4526,9 +8935,33 @@ function viewTaller(exId) {
     POT: { n: 'Potenciómetro', pre: 'RV', pins: ['1', 'W', '2'], off: [0, 1, 2] },
     BUZ: { n: 'Zumbador', pre: 'BZ', pins: ['+', '-'], off: [0, 1], two: true },
     OPTO: { n: 'Optoacoplador', pre: 'U', pins: ['1', '2', '3', '4', '5', '6'] },
+    IC: { n: 'Chip lógico 74xx', pre: 'U', pins: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'] },
     PAD: { n: 'Etiqueta', pre: 'T', pins: ['P'], off: [0] }
   };
-  const ORDER = ['R', 'LED', 'CAP', 'DIODE', 'NPN', 'BTN', 'LDR', 'NTC', 'POT', 'BUZ', 'OPTO', 'PAD'];
+  const ORDER = ['R', 'LED', 'CAP', 'DIODE', 'NPN', 'BTN', 'LDR', 'NTC', 'POT', 'BUZ', 'OPTO', 'IC', 'PAD'];
+  /* chips lógicos de 14 patas: cada puerta = [entradas…, salida]; VCC = pata 14, GND = pata 7 */
+  const G4 = [[1, 2, 3], [4, 5, 6], [10, 9, 8], [13, 12, 11]];
+  const CHIPS = {
+    '7400': { f: 'NAND', n: '4 puertas NAND', g: G4 },
+    '7402': { f: 'NOR', n: '4 puertas NOR', g: [[2, 3, 1], [5, 6, 4], [8, 9, 10], [11, 12, 13]] },
+    '7404': { f: 'NOT', n: '6 inversores NOT', g: [[1, 2], [3, 4], [5, 6], [9, 8], [11, 10], [13, 12]] },
+    '7408': { f: 'AND', n: '4 puertas AND', g: G4 },
+    '7432': { f: 'OR', n: '4 puertas OR', g: G4 },
+    '7486': { f: 'XOR', n: '4 puertas XOR', g: G4 }
+  };
+  const GATEF = { AND: (a, b) => a && b, NAND: (a, b) => !(a && b), OR: (a, b) => a || b, NOR: (a, b) => !(a || b), XOR: (a, b) => a !== b, NOT: a => !a };
+  const chipOf = p => CHIPS[p.val] || CHIPS['7400'];
+  const famOf = p => (p.fam === 'LS' ? 'LS' : 'HC');
+  const icName = p => '74' + famOf(p) + String(CHIPS[p.val] ? p.val : '7400').slice(2);
+  const icGeom = p => { const n = chipOf(p).g.length, sl = n > 4 ? 34 : 40; return { n, sl, H: n * sl + 22 }; };
+  const symBox = p => (p.k === 'OPTO' ? [56, 50] : p.k === 'IC' ? [62, icGeom(p).H / 2 + 22] : [30, 40]);
+  function icRole(p, nm) {
+    if (nm === '14') return 'VCC (+5 V)';
+    if (nm === '7') return 'GND (−)';
+    const ch = chipOf(p); let r = '';
+    ch.g.forEach((gt, gi) => { gt.forEach((n, k) => { if (String(n) === nm) r = k === gt.length - 1 ? 'salida Y · puerta ' + (gi + 1) : (ch.f === 'NOT' ? 'entrada A' : 'entrada ' + 'AB'[k]) + ' · puerta ' + (gi + 1); }); });
+    return r;
+  }
 
   /* ---------- utilidades ---------- */
   const fmtOhm = v => {
@@ -4546,6 +8979,7 @@ function viewTaller(exId) {
       case 'NPN': return 'PN2222';
       case 'DIODE': return '1N4007';
       case 'OPTO': return '4N35';
+      case 'IC': return icName(p);
       case 'BUZ': return 'zumbador';
       default: return '';
     }
@@ -4641,7 +9075,7 @@ function viewTaller(exId) {
     C.wires.forEach(w => { used.set(find(nodeOf(w.a)), (used.get(find(nodeOf(w.a))) || 0) + 1); used.set(find(nodeOf(w.b)), (used.get(find(nodeOf(w.b))) || 0) + 1); });
     const loose = [];
     C.parts.forEach(p => {
-      if (p.k === 'PAD') return;
+      if (p.k === 'PAD' || p.k === 'IC') return;
       const names = new Set();
       p.pins.forEach((h, i) => {
         const nm = KIND[p.k].pins[i];
@@ -4705,10 +9139,21 @@ function viewTaller(exId) {
         case 'BUZ': E.push({ ty: 'd', p, a: TT(p, '+'), b: TT(p, '-'), vf: 0, g: 1 / 150, on: false }); break;
         case 'NPN': { let hs = 0; for (const ch of p.name + p.id) hs = (hs * 31 + ch.charCodeAt(0)) % 997; E.push({ ty: 'q', p, c: TT(p, 'C'), e: TT(p, 'E'), a: TT(p, 'B'), k: TT(p, 'E'), vf: 0.7, g: 0.1, beta: o.dt ? 150 * (0.97 + 0.06 * hs / 997) : 150, s: 0 }); break; }
         case 'CAP': if (o.dt) E.push({ ty: 'c', p, a: TT(p, '+'), b: TT(p, '-'), g: Math.max(0.001, +p.val || 1) * 1e-6 / o.dt, vold: sim.cv[p.id] || 0 }); break;
+        case 'IC': {
+          const ch = chipOf(p), fam = famOf(p), r14 = TT(p, '14'), r7 = TT(p, '7');
+          const why = r14 !== a.rp ? 'vcc' : r7 !== a.rm ? 'gnd' : V < 4.5 ? 'low' : V > 5.5 ? 'high' : '';
+          E.push({ ty: 'ic', p, pw: !why, why });
+          if (!why) ch.g.forEach((gt, gi) => {
+            const ins = gt.slice(0, -1).map(n => TT(p, String(n))), out = TT(p, String(gt[gt.length - 1]));
+            E.push({ ty: 'o', p, key: p.id + '#' + gi, gi, gt, ins, out, fn: GATEF[ch.f], vh: fam === 'LS' ? V - 1.6 : V - 0.2, rh: fam === 'LS' ? 120 : 50, rl: 25, thr: fam === 'LS' ? 1.4 : V / 2, hi: false });
+            if (fam === 'LS') ins.forEach(r => E.push({ ty: 'gi', p, a: r, b: a.rp, g: 1 / 4000 }));
+          });
+          break;
+        }
         case 'OPTO': E.push({ ty: 'q', p, c: TT(p, '5'), e: TT(p, '4'), a: TT(p, '1'), k: TT(p, '2'), vf: 1.2, g: 0.1, beta: 1, s: 0 }); break;
       }
     });
-    if (o.dt) E.forEach(e => { const st = sim.est[e.p.id]; if (st) { if (e.ty === 'd') e.on = !!st.on; else if (e.ty === 'q') e.s = st.s || 0; } });
+    E.forEach(e => { if (e.ty === 'o') { const st = sim.est[e.key]; if (st) e.hi = !!st.hi; return; } if (!o.dt) return; const st = sim.est[e.p.id]; if (st) { if (e.ty === 'd') e.on = !!st.on; else if (e.ty === 'q') e.s = st.s || 0; } });
     let x = new Array(n).fill(0);
     const vn = r => (ix.has(r) ? x[ix.get(r)] : fix(r));
     const GS = 1 / 3, VS = 0.15;
@@ -4723,6 +9168,9 @@ function viewTaller(exId) {
         if (e.ty === 'g') G(e.a, e.b, e.g);
         else if (e.ty === 'c') { G(e.a, e.b, e.g); SRC(e.a, e.b, -e.g * e.vold); }
         else if (e.ty === 'd') { if (e.on) { G(e.a, e.b, e.g); SRC(e.a, e.b, -e.g * e.vf); } }
+        else if (e.ty === 'o') { const g = 1 / (e.hi ? e.rh : e.rl); addT(e.out, e.out, g); addI(e.out, g * (e.hi ? e.vh : 0)); }
+        else if (e.ty === 'gi') G(e.a, e.b, e.g);
+        else if (e.ty === 'ic') { /* sin elemento */ }
         else if (e.s > 0) {
           G(e.a, e.k, e.g); SRC(e.a, e.k, -e.g * e.vf);
           if (e.s === 1) { const bg = e.beta * e.g; addT(e.c, e.a, bg); addT(e.c, e.k, -bg); addT(e.e, e.a, -bg); addT(e.e, e.k, bg); addI(e.c, bg * e.vf); addI(e.e, -bg * e.vf); }
@@ -4740,6 +9188,9 @@ function viewTaller(exId) {
           const v = vn(e.a) - vn(e.b);
           if (e.on && e.g * (v - e.vf) < -1e-9) viol.push({ m: -e.g * (v - e.vf), f: () => { e.on = false; } });
           else if (!e.on && v > e.vf + 1e-6) viol.push({ m: v - e.vf, f: () => { e.on = true; } });
+        } else if (e.ty === 'o') {
+          const want = !!e.fn(...e.ins.map(r => vn(r) > e.thr));
+          if (want !== e.hi) viol.push({ m: 1, f: () => { e.hi = want; } });
         } else if (e.ty === 'q') {
           const vbe = vn(e.a) - vn(e.k), ib = e.g * (vbe - e.vf), vce = vn(e.c) - vn(e.e);
           if (e.s === 0) { if (vbe > e.vf + 1e-6) viol.push({ m: vbe - e.vf, f: () => { e.s = 1; } }); }
@@ -4753,14 +9204,24 @@ function viewTaller(exId) {
     }
     const res = {}; let src = 0;
     C.parts.forEach(p => { res[p.id] = { i: 0 }; });
+    const usedR = r => r === a.rp || r === a.rm || (a.netT.get(r) || []).length > 1;
     const br = (p, q, i) => { if (p === a.rp) src += i; if (q === a.rp) src -= i; };
     E.forEach(e => {
       const r = res[e.p.id];
       if (e.ty === 'g') { const v = vn(e.a) - vn(e.b), i = e.g * v; br(e.a, e.b, i); if (e.p.k === 'POT') { r['i' + e.part] = i; r['v' + e.part] = v; r.i = Math.max(r.i, Math.abs(i)); } else { r.i = i; r.v = v; } }
       else if (e.ty === 'c') { const v = vn(e.a) - vn(e.b), i = e.g * (v - e.vold); br(e.a, e.b, i); r.i = i; r.v = v; r.vc = v; }
       else if (e.ty === 'd') { const v = vn(e.a) - vn(e.b), i = e.on ? e.g * (v - e.vf) : 0; br(e.a, e.b, i); r.i = i; r.v = v; r.on = e.on; r.vf = e.vf; }
+      else if (e.ty === 'ic') { r.ic = true; r.pw = e.pw; r.why = e.why; r.gates = []; r.lv = {}; r.use = {}; }
+      else if (e.ty === 'gi') { br(e.a, e.b, e.g * (vn(e.a) - vn(e.b))); }
+      else if (e.ty === 'o') {
+        const v = vn(e.out), i = ((e.hi ? e.vh : 0) - v) / (e.hi ? e.rh : e.rl); if (e.hi) src += i;
+        const lv = e.ins.map(q => (vn(q) > e.thr ? 1 : 0)), vins = e.ins.map(q => vn(q)), pins = e.gt.map(n => String(n));
+        r.gates.push({ gi: e.gi, pins, lv, vins, out: e.hi ? 1 : 0, v, i, thr: e.thr, fl: e.ins.map(q => !usedR(q)) });
+        e.ins.forEach((q, k) => { r.lv[pins[k]] = lv[k]; r.use[pins[k]] = usedR(q); }); r.lv[pins[pins.length - 1]] = e.hi ? 1 : 0; r.use[pins[pins.length - 1]] = usedR(e.out);
+      }
       else { const vbe = vn(e.a) - vn(e.k), vce = vn(e.c) - vn(e.e), ib = e.s > 0 ? e.g * (vbe - e.vf) : 0, ic = e.s === 1 ? e.beta * ib : e.s === 2 ? (vce - VS) * GS : 0; br(e.a, e.k, ib); br(e.c, e.e, ic); Object.assign(r, { ib, ic, i: ic, v: vce, vbe, vce, s: e.s }); }
     });
+    E.forEach(e => { if (e.ty === 'o') sim.est[e.key] = { hi: e.hi }; });
     if (o.dt && o.commit) {
       E.forEach(e => { if (e.ty === 'c') sim.cv[e.p.id] = vn(e.a) - vn(e.b); else if (e.ty === 'd') sim.est[e.p.id] = { on: e.on }; else if (e.ty === 'q') sim.est[e.p.id] = { s: e.s }; });
       sim.t += o.dt;
@@ -4798,6 +9259,28 @@ function viewTaller(exId) {
         if (r.v < -0.6) { out.push({ l: 'bad', t: `${nm}: tiene ${fmtV(r.v)}: está al REVÉS (el + debe ir al lado positivo). Se calentaría y podría reventar.`, id: p.id }); bad[p.id] = 1; }
         else { const pc = Math.round(clamp(r.v / Math.max(0.1, sim.V), 0, 1) * 100); out.push({ l: 'info', t: `${nm}: ${fmtV(r.v)} (${pc} % de la fuente)${Math.abs(r.i) > 5e-4 ? (r.i > 0 ? ' · cargándose ' : ' · descargándose ') + fmtI(Math.abs(r.i)) : ' · sin corriente'}`, id: p.id }); }
       } else if (p.k === 'DIODE' && r.i > 1) { out.push({ l: 'bad', t: `${nm}: ${fmtN(r.i, 1)} A, demasiado para un 1N4007 de este kit.`, id: p.id }); bad[p.id] = 1; }
+      else if (p.k === 'IC') {
+        if (!r.ic) return;
+        const ch = chipOf(p), fam = famOf(p), nmc = `${nm} (${icName(p)})`;
+        if (!r.pw) {
+          if (r.why === 'vcc') out.push({ l: 'warn', t: `${nmc} sin alimentar: la pata 14 (VCC) tiene que ir al + de la fuente (y la 7, GND, al −).`, id: p.id });
+          else if (r.why === 'gnd') out.push({ l: 'warn', t: `${nmc} sin alimentar: la pata 7 (GND) tiene que ir al − de la fuente.`, id: p.id });
+          else if (r.why === 'low') out.push({ l: 'warn', t: `${nmc} no funciona con ${fmtV(sim.V)}: estos chips necesitan unos 5 V.`, id: p.id });
+          else { out.push({ l: 'bad', t: `${nmc}: ¡se quemaría! Con ${fmtV(sim.V)} (máximo 5,5 V). Baja la fuente a 5 V.`, id: p.id }); bad[p.id] = 1; }
+          return;
+        }
+        const used = r.gates.filter(g => g.pins.some(n => r.use[n]));
+        const sym = { AND: '·', NAND: 'NAND', OR: '+', NOR: 'NOR', XOR: '⊕', NOT: '' };
+        if (!used.length) out.push({ l: 'info', t: `${nmc} alimentado, pero no hay ninguna puerta conectada todavía.`, id: p.id });
+        else out.push({ l: 'ok', t: `${nmc}: ` + used.map(g => `pata ${g.pins[g.pins.length - 1]}: ` + (ch.f === 'NOT' ? `NOT ${g.lv[0]}` : g.lv.join(` ${ch.f} `)) + ` = ${g.out}`).join(' · '), id: p.id });
+        used.forEach(g => {
+          g.pins.slice(0, -1).forEach((n, k) => {
+            if (g.fl[k]) out.push({ l: fam === 'HC' ? 'warn' : 'info', t: fam === 'HC' ? `${nm}, pata ${n}: entrada al aire. En un chip real el resultado es impredecible: conéctala al + o al − (o con una resistencia).` : `${nm}, pata ${n}: entrada al aire; en un 74LS equivale a 1, pero no te fíes: conéctala.`, id: p.id });
+            else { const v = g.vins[k], lo = fam === 'LS' ? 0.8 : 0.3 * sim.V, hi = fam === 'LS' ? 2.0 : 0.7 * sim.V; if (v > lo && v < hi) out.push({ l: 'warn', t: `${nm}, pata ${n}: ${fmtV(v)}; ni es un 0 ni un 1 claros (zona prohibida). Revisa las resistencias.`, id: p.id }); }
+          });
+          if (Math.abs(g.i) > 0.025) { out.push({ l: 'bad', t: `${nm}, salida pata ${g.pins[g.pins.length - 1]}: ${fmtI(g.i)}. ¡Demasiado! Una salida aguanta unos 20 mA como mucho: pon una resistencia.`, id: p.id }); bad[p.id] = 1; }
+        });
+      }
       else if (p.k === 'OPTO') {
         if (r.s > 0) out.push({ l: 'ok', t: `${nm}: el LED interno ilumina y el fototransistor conduce · ${fmtI(r.ic)}`, id: p.id });
         else out.push({ l: 'info', t: `${nm}: el LED interno no luce, el fototransistor no conduce.`, id: p.id });
@@ -4947,7 +9430,7 @@ function viewTaller(exId) {
     BUZ: { '+': 'pata LARGA, marcada con +', '-': 'pata corta' },
     OPTO: { '1': 'Ánodo del LED interno (junto a la muesca o el punto)', '2': 'Cátodo del LED interno', '3': 'No conectada (NC)', '4': 'Emisor del fototransistor', '5': 'Colector del fototransistor', '6': 'Base del fototransistor (suele dejarse libre)' }
   };
-  const BOM_NOTE = { NPN: 'PN2222 con la cara PLANA hacia ti y las patas hacia abajo: de izquierda a derecha E – B – C.', OPTO: 'Pata 1 junto a la muesca; se numeran en U (1-2-3 abajo, 4-5-6 arriba).', CAP: 'Electrolítico: si lo conectas al revés se calienta y puede reventar.', LED: 'Siempre con una resistencia en serie (unos 220–470 Ω a 5 V).' };
+  const BOM_NOTE = { IC: 'Muesca (o punto) a la izquierda, a caballo del canal central. Pata 1 abajo a la izquierda; se numera en U: 1–7 abajo, 8–14 arriba. VCC = pata 14 (al +5 V), GND = pata 7 (al −).', NPN: 'PN2222 con la cara PLANA hacia ti y las patas hacia abajo: de izquierda a derecha E – B – C.', OPTO: 'Pata 1 junto a la muesca; se numeran en U (1-2-3 abajo, 4-5-6 arriba).', CAP: 'Electrolítico: si lo conectas al revés se calienta y puede reventar.', LED: 'Siempre con una resistencia en serie (unos 220–470 Ω a 5 V).' };
   function charOf(p) {
     switch (p.k) {
       case 'R': return fmtOhm(p.val) + ' · ¼ W · bandas: ' + (bandsText(p.val) || '—');
@@ -4961,6 +9444,7 @@ function viewTaller(exId) {
       case 'POT': return 'Potenciómetro · ' + fmtOhm(p.val);
       case 'BUZ': return 'Zumbador activo';
       case 'OPTO': return 'Optoacoplador 4N35 · 6 patas';
+      case 'IC': return icName(p) + ' · ' + chipOf(p).n + ' · DIP14';
     }
     return '';
   }
@@ -4973,12 +9457,12 @@ function viewTaller(exId) {
     const det = real.slice().sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.name.localeCompare(b.name, 'es', { numeric: true })).map(p => {
       const by = {}; const names = [];
       p.pins.forEach((ho, i) => { const nm = KIND[p.k].pins[i]; if (!by[nm]) { by[nm] = []; names.push(nm); } by[nm].push(HOLE(ho)); });
-      return { p, pins: names.map(nm => ({ nm, holes: by[nm].join(', '), info: (PIN_INFO[p.k] || {})[nm] || '' })) };
+      return { p, pins: names.map(nm => ({ nm, holes: by[nm].join(', '), info: p.k === 'IC' ? icRole(p, nm) : (PIN_INFO[p.k] || {})[nm] || '' })) };
     });
     const cab = {}; C.wires.forEach(w => { cab[w.col] = (cab[w.col] || 0) + 1; });
     return { sum, det, cab, pads: C.parts.filter(p => p.k === 'PAD').length };
   }
-  const pinLbl = (k, nm) => (k === 'NPN' ? { E: 'E · Emisor', B: 'B · Base', C: 'C · Colector' }[nm] : k === 'LED' || k === 'DIODE' ? { A: 'A · Ánodo (+)', K: 'K · Cátodo (−)' }[nm] : k === 'CAP' || k === 'BUZ' ? { '+': '+ Positivo', '-': '− Negativo' }[nm] : k === 'POT' ? ({ '1': 'Extremo 1', W: 'W · Cursor', '2': 'Extremo 2' })[nm] : k === 'OPTO' ? ({ '1': '1 · Ánodo LED', '2': '2 · Cátodo LED', '3': '3 · NC', '4': '4 · Emisor', '5': '5 · Colector', '6': '6 · Base' })[nm] : (k === 'R' || k === 'LDR' || k === 'NTC') ? 'Pata ' + nm : 'Patas ' + nm) || nm;
+  const pinLbl = (k, nm) => (k === 'NPN' ? { E: 'E · Emisor', B: 'B · Base', C: 'C · Colector' }[nm] : k === 'LED' || k === 'DIODE' ? { A: 'A · Ánodo (+)', K: 'K · Cátodo (−)' }[nm] : k === 'CAP' || k === 'BUZ' ? { '+': '+ Positivo', '-': '− Negativo' }[nm] : k === 'POT' ? ({ '1': 'Extremo 1', W: 'W · Cursor', '2': 'Extremo 2' })[nm] : k === 'IC' ? nm : k === 'OPTO' ? ({ '1': '1 · Ánodo LED', '2': '2 · Cátodo LED', '3': '3 · NC', '4': '4 · Emisor', '5': '5 · Colector', '6': '6 · Base' })[nm] : (k === 'R' || k === 'LDR' || k === 'NTC') ? 'Pata ' + nm : 'Patas ' + nm) || nm;
   function bomText(d) {
     const L = ['LISTA DE MATERIALES — ' + C.name, '', 'Piezas:'];
     d.sum.forEach(g => L.push(`  ${g.list.length} × ${KIND[g.k].n}: ${g.ch}  (${g.list.map(p => p.name).join(', ')})`));
@@ -5027,6 +9511,7 @@ function viewTaller(exId) {
     }
     if (kind === 'BTN') return [[c + 2, 'e'], [c + 2, 'f'], [c, 'e'], [c, 'f']];
     if (kind === 'OPTO') return [[c, 'f'], [c + 1, 'f'], [c + 2, 'f'], [c + 2, 'e'], [c + 1, 'e'], [c, 'e']];
+    if (kind === 'IC') { const o = []; for (let i = 0; i < 7; i++) o.push([c + i, 'f']); for (let i = 0; i < 7; i++) o.push([c + 6 - i, 'e']); return o; }
     return KIND[kind].off.map(d => [c + d, r]);
   }
   function pinsValid(pins, ex) {
@@ -5044,7 +9529,7 @@ function viewTaller(exId) {
     C.parts.forEach(p => { const m = new RegExp('^' + pre + '(\\d+)$').exec(p.name); if (m) n = Math.max(n, +m[1]); });
     return pre + (n + 1);
   }
-  const defVal = k => ({ R: 330, CAP: 100, LDR: 10000, NTC: 10000, POT: 10000 }[k]);
+  const defVal = k => ({ R: 330, CAP: 100, LDR: 10000, NTC: 10000, POT: 10000, IC: '7400' }[k]);
 
   /* ---------- símbolos (cuerpo horizontal de longitud L; terminales en ±L/2) ---------- */
   const T = (x, y, s, o = {}) => `<text x="${f1(x)}" y="${f1(y)}" font-size="${o.size || 9}" font-weight="${o.w || 700}" text-anchor="${o.a || 'middle'}" fill="${o.fill || INK}" stroke="none">${esc(s)}</text>`;
@@ -5138,6 +9623,19 @@ function viewTaller(exId) {
         T((x0 + x1) / 2, (y0 + y1) / 2 + 3, '4N35 · U' + (p.name.replace(/^\D+/, '') || ''), { size: 9 });
       pts.forEach((q, i) => { g += T(q[0], q[1] + (q[1] < (y0 + y1) / 2 ? -11 : 17), String(i + 1), { size: 8, fill: '#444' }); });
       lab = [(x0 + x1) / 2, y0 - 24];
+    } else if (K === 'IC') {
+      const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+      const x0 = Math.min(...xs) - 9, x1 = Math.max(...xs) + 9, y0 = Math.min(...ys) - 8, y1 = Math.max(...ys) + 8, ym = (y0 + y1) / 2;
+      const R = simOn() && sim.res.parts[p.id] && sim.res.parts[p.id].pw ? sim.res.parts[p.id] : null;
+      g = `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(x1 - x0)}" height="${f1(y1 - y0)}" rx="3" fill="#2b2f38" fill-opacity=".93" stroke="#111"/><path d="M${f1(x0)},${f1(ym - 5)}A5,5 0 0 1 ${f1(x0)},${f1(ym + 5)}" stroke="#9aa3b2" stroke-width="1.6"/>` +
+        T((x0 + x1) / 2, ym + 4, valLabel(p), { size: 11, fill: '#e5e7eb' });
+      pts.forEach((q, i) => {
+        const n = String(i + 1), yy = q[1] + (q[1] < ym ? 13 : -6);
+        if (R && R.use[n] && R.lv[n] != null) g += `<circle cx="${q[0]}" cy="${f1(yy - 3)}" r="5.6" fill="${R.lv[n] ? '#16a34a' : '#64748b'}" stroke="#fff" stroke-width="1"/>` + T(q[0], yy, R.lv[n], { size: 8, fill: '#fff' });
+        else g += T(q[0], yy, n, { size: 7.5, fill: '#9aa3b2' });
+      });
+      ctr = [(x0 + x1) / 2, ym];
+      lab = [(x0 + x1) / 2, y0 - 8];
     } else if (K === 'PAD') {
       const q = pts[0], w = String(p.val || p.name).length * 5.4 + 12, yb = q[1] + sg * 22;
       g = `<path d="${ln(q, [q[0], yb])}"/><rect x="${f1(q[0] - w / 2)}" y="${f1(yb - 8)}" width="${f1(w)}" height="16" rx="8" fill="#fde68a" stroke="#92400e"/>` + T(q[0], yb + 3, p.val || p.name, { size: 9, fill: '#5b3a06' });
@@ -5148,7 +9646,7 @@ function viewTaller(exId) {
     if (o.tags || K === 'NPN' || K === 'POT') {
       /* etiquetas de pata sólo si están seleccionadas (en NPN ya están dibujadas) */
     }
-    if (o.tags && K !== 'NPN' && K !== 'OPTO' && K !== 'BTN' && K !== 'PAD') {
+    if (o.tags && K !== 'NPN' && K !== 'OPTO' && K !== 'IC' && K !== 'BTN' && K !== 'PAD') {
       pts.forEach((q, i) => { tags += T(q[0], q[1] + (sg < 0 ? 17 : -9), KIND[K].pins[i], { size: 8, fill: '#b45309' }); });
     }
     const vl = lab2.vals && ['R', 'CAP', 'LED', 'NTC', 'POT'].includes(K) ? valLabel(p) : '';
@@ -5226,6 +9724,30 @@ function viewTaller(exId) {
             ['1', '2', '3'].map((n, i) => T(-40, -22 + i * 20, n, { size: 8, fill: '#666' })).join('') + ['6', '5', '4'].map((n, i) => T(40, -22 + i * 20, n, { size: 8, fill: '#666' })).join(''),
           terms: { 1: [-50, -20], 2: [-50, 0], 3: [-50, 20], 6: [50, -20], 5: [50, 0], 4: [50, 20] }, lab: [0, -46]
         };
+      case 'IC': {
+        const ch = chipOf(p), gs = ch.g, { n, sl, H } = icGeom(p), y0 = -H / 2, R = simOn() && sim.res.parts[p.id] && sim.res.parts[p.id].pw ? sim.res.parts[p.id] : null;
+        let sv = `<rect x="-42" y="${f1(y0)}" width="84" height="${H}" rx="5" fill="none"/><path d="M0,${f1(y0)}V${f1(y0 - 16)}M0,${f1(-y0)}V${f1(-y0 + 16)}"/>` +
+          T(-38, y0 + 9, icName(p), { size: 8, a: 'start', fill: '#666' }) + T(6, y0 - 6, '14 · VCC', { size: 7.5, a: 'start', fill: '#666' }) + T(6, -y0 + 13, '7 · GND', { size: 7.5, a: 'start', fill: '#666' });
+        const terms = { 14: [0, y0 - 16], 7: [0, -y0 + 16] }, dirs = { 14: [0, -1], 7: [0, 1] };
+        const bub = (n2, x, y, l) => { const c = R && R.use[n2] && R.lv[n2] != null ? (R.lv[n2] ? '#16a34a' : '#64748b') : null; return c ? `<circle cx="${x}" cy="${f1(y)}" r="5.6" fill="${c}" stroke="#fff" stroke-width="1"/>` + T(x, y + 2.8, R.lv[n2], { size: 8, fill: '#fff' }) : T(x, y + 2.6, n2, { size: 7.5, fill: '#666' }); };
+        gs.forEach((gt, gi) => {
+          const cy = y0 + 11 + sl * (gi + 0.5), ni = gt.length - 1, f = ch.f;
+          let body, xr, xi = -12;
+          if (f === 'AND' || f === 'NAND') { body = 'M-12,-10H-2A10,10 0 0 1 -2,10H-12Z'; xr = 8; }
+          else if (f === 'OR' || f === 'NOR' || f === 'XOR') { body = 'M-13,-10Q0,-10 12,0Q0,10 -13,10Q-7,0 -13,-10Z'; xr = 12; if (f === 'XOR') body += 'M-17,-10Q-11,0 -17,10'; xi = -9; }
+          else { body = 'M-9,-9L9,0L-9,9Z'; xr = 9; xi = -9; }
+          sv += `<path transform="translate(0 ${f1(cy)})" d="${body}" fill="none"/>`;
+          if (f === 'NAND' || f === 'NOR' || f === 'NOT') { sv += `<circle cx="${xr + 3}" cy="${f1(cy)}" r="3" fill="none"/>`; xr += 6; }
+          for (let k = 0; k < ni; k++) {
+            const iy = ni === 2 ? cy + (k ? 6 : -6) : cy, pn = String(gt[k]);
+            sv += `<path d="M-56,${f1(iy)}H${xi}"/>`; terms[pn] = [-56, iy]; dirs[pn] = [-1, 0];
+          }
+          const po = String(gt[ni]); sv += `<path d="M${xr},${f1(cy)}H56"/>`; terms[po] = [56, cy]; dirs[po] = [1, 0];
+          for (let k = 0; k < ni; k++) sv += bub(String(gt[k]), -49, ni === 2 ? cy + (k ? 6 : -6) : cy);
+          sv += bub(po, 49, cy);
+        });
+        return { svg: sv, terms, dirs, lab: [-8, y0 - 24], box: [60, H / 2 + 20] };
+      }
       case 'PAD':
         return { svg: `<circle r="4" fill="none"/>${T(9, 4, p.val || p.name, { a: 'start', size: 10 })}`, terms: { P: [0, 0] }, lab: null, dirs: { P: [-1, 0] } };
     }
@@ -5275,7 +9797,7 @@ function viewTaller(exId) {
     const existing = Object.values(C.sym);
     const baseX = existing.length ? Math.max(...existing.map(s => s.x)) + 120 : 70;
     need.forEach(i => {
-      const y = 70 + i.y * 88, half = i.p.k === 'OPTO' ? 52 : 44;
+      const y = 70 + i.y * 88, half = i.p.k === 'OPTO' ? 52 : i.p.k === 'IC' ? symBox(i.p)[1] + 2 : 44;
       if (!all) { C.sym[i.p.id] = { x: baseX, y, r: 0 }; return; }
       let s = Math.max(0, last - 1);
       for (;; s++) {
@@ -5345,7 +9867,7 @@ function viewTaller(exId) {
         if (g.length >= (rail ? 2 : 3)) {
           const ys = (g.length ? g : list).map(t => t.y), allx = list.map(t => t.x), d2 = g.length ? dir : -1;
           const busY = d2 < 0 ? Math.min(...ys) - 28 : Math.max(...ys) + 28, xa = Math.min(...allx), xb = Math.max(...allx), x0 = xa - 12, x1 = xb + 12, cx = (x0 + x1) / 2;
-          const boxes = lay.map(l2 => ({ id: l2.p.id, x0: l2.S.x - (l2.p.k === 'OPTO' ? 56 : 30), x1: l2.S.x + (l2.p.k === 'OPTO' ? 56 : 30), y0: l2.S.y - (l2.p.k === 'OPTO' ? 50 : 40), y1: l2.S.y + (l2.p.k === 'OPTO' ? 50 : 40) }));
+          const boxes = lay.map(l2 => { const [bx, by] = symBox(l2.p); return { id: l2.p.id, x0: l2.S.x - bx, x1: l2.S.x + bx, y0: l2.S.y - by, y1: l2.S.y + by }; });
           const hitV = (x, ya, yb, own) => boxes.some(bx => bx.id !== own && x > bx.x0 && x < bx.x1 && Math.max(ya, yb) > bx.y0 && Math.min(ya, yb) < bx.y1);
           const mine = new Set(list.map(t => t.l.p.id));
           const hitH = bx => boxes.some(q => !mine.has(q.id) && busY > q.y0 && busY < q.y1 && x1 > q.x0 && x0 < q.x1);
@@ -5426,7 +9948,7 @@ function viewTaller(exId) {
       }
       let tn = '';
       if (l.sy.tn) Object.entries(l.sy.tn).forEach(([nm, q]) => { const rq = rotPt(q, S.r); tn += T(rq[0], rq[1], nm, { size: 8, fill: '#b45309' }); });
-      s += `<g class="tl-sp${on ? ' sel' : ''}" data-t="spart" data-id="${p.id}" transform="translate(${f1(S.x)} ${f1(S.y)})"><rect x="-58" y="-48" width="116" height="96" fill="transparent" stroke="none"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(${S.r * 90})">${l.sy.svg}</g></g>${tn}${labels}</g>`;
+      s += `<g class="tl-sp${on ? ' sel' : ''}" data-t="spart" data-id="${p.id}" transform="translate(${f1(S.x)} ${f1(S.y)})"><rect x="${-(l.sy.box ? l.sy.box[0] : 58)}" y="${-(l.sy.box ? l.sy.box[1] : 48)}" width="${2 * (l.sy.box ? l.sy.box[0] : 58)}" height="${2 * (l.sy.box ? l.sy.box[1] : 48)}" fill="transparent" stroke="none"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(${S.r * 90})">${l.sy.svg}</g></g>${tn}${labels}</g>`;
     });
     INK = BOARD_INK;
     return s;
@@ -5582,6 +10104,12 @@ function viewTaller(exId) {
       faces.push(...boxF(x0, x1, y0, y1, 5, 15, '#1a1a1a', '#262626'));
       faces.push(...cylF([x0 + 6, (y0 + y1) / 2, 15], [x0 + 6, (y0 + y1) / 2, 15.3], 3, () => '#555', [0, 1], 10, [null, '#666']));
       top = 15;
+    } else if (k === 'IC') {
+      const xs = pt.map(q => q[0]), ys = pt.map(q => q[1]), x0 = Math.min(...xs) - 7, x1 = Math.max(...xs) + 7, y0 = Math.min(...ys) - 5, y1 = Math.max(...ys) + 5;
+      pt.forEach(q => legs.push([[q[0], q[1], 0], [q[0], q[1], 5]]));
+      faces.push(...boxF(x0, x1, y0, y1, 5, 14, '#16181d', '#252932'));
+      faces.push(...cylF([x0 + 6, (y0 + y1) / 2, 14], [x0 + 6, (y0 + y1) / 2, 14.3], 2.6, () => '#666', [0, 1], 10, [null, '#777']));
+      top = 14;
     } else if (k === 'PAD') {
       top = 28;
     }
@@ -5718,7 +10246,7 @@ function viewTaller(exId) {
     }
     // asas (arrastrar patas y extremos de cable)
     if (tool.type === 'sel') {
-      C.parts.forEach(p => p.pins.forEach((h, i) => { const [x, y] = xy(h); const on = sel && sel.t === 'part' && sel.id === p.id; s += `<circle class="tl-h${on ? ' on' : ''}" data-t="pin" data-id="${p.id}" data-i="${i}" cx="${x}" cy="${y}" r="${on ? 8 : 7}"/>`; }));
+      C.parts.forEach(p => p.k !== 'IC' && p.pins.forEach((h, i) => { const [x, y] = xy(h); const on = sel && sel.t === 'part' && sel.id === p.id; s += `<circle class="tl-h${on ? ' on' : ''}" data-t="pin" data-id="${p.id}" data-i="${i}" cx="${x}" cy="${y}" r="${on ? 8 : 7}"/>`; }));
       C.wires.forEach(w => { if (sel && sel.t === 'wire' && sel.id === w.id) { const G = wireGeo(w.a, w.b, w.bend), mx = (G.x1 + G.x2) / 2 + G.nx * G.off * 0.75, my = (G.y1 + G.y2) / 2 + G.ny * G.off * 0.75; s += `<g class="tl-bh"><circle class="tl-h on" data-t="wbend" data-id="${w.id}" cx="${f1(mx)}" cy="${f1(my)}" r="8"/><path d="M${f1(mx - 4)},${f1(my)}H${f1(mx + 4)}M${f1(mx)},${f1(my - 4)}V${f1(my + 4)}" stroke="#b45309" stroke-width="1.6" pointer-events="none"/></g>`; } });
       C.wires.forEach(w => ['a', 'b'].forEach(e => { const [x, y] = xy(w[e]); s += `<circle class="tl-h" data-t="wend" data-id="${w.id}" data-e="${e}" cx="${x}" cy="${y}" r="7"/>`; }));
     }
@@ -5865,8 +10393,19 @@ function viewTaller(exId) {
     }
     if (p.k === 'LED') box.append(mk('Color', h('select', { onchange: e => { pushUndo(); p.color = e.target.value; redraw(); } }, Object.keys(LEDC).map(c => h('option', { value: c, selected: c === p.color }, c)))));
     if (p.k === 'PAD') box.append(mk('Texto', h('input', { type: 'text', value: p.val || '', maxlength: 16, 'aria-label': 'Texto de la etiqueta', onchange: e => { pushUndo(); p.val = e.target.value.slice(0, 16); redraw(); } })));
+    if (p.k === 'IC') {
+      box.append(mk('Chip', h('select', { 'aria-label': 'Modelo de chip', onchange: e => { pushUndo(); p.val = e.target.value; redraw(); } }, Object.keys(CHIPS).map(c => h('option', { value: c, selected: c === p.val }, c + ' · ' + CHIPS[c].n)))));
+      box.append(mk('Familia', h('select', { 'aria-label': 'Familia lógica', onchange: e => { pushUndo(); p.fam = e.target.value; redraw(); } }, h('option', { value: 'HC', selected: famOf(p) === 'HC' }, '74HC (CMOS)'), h('option', { value: 'LS', selected: famOf(p) === 'LS' }, '74LS (TTL)'))));
+      box.append(h('span', { class: 'tl-dim' }, 'Ponlo a caballo del canal central. VCC (pata 14) al +5 V y GND (pata 7) al −. ' + (famOf(p) === 'LS' ? 'TTL: una entrada al aire vale 1; para ponerla a 0 hace falta una resistencia menor de unos 470 Ω a GND (con 10 kΩ NO baja).' : 'CMOS: nunca dejes una entrada al aire; con una resistencia de 10 kΩ a GND vale 0.')));
+      const r = simOn() && sim.res.parts[p.id];
+      if (r && r.pw && r.gates) {
+        const tb = h('table', { class: 'tl-bomt' }, h('thead', null, h('tr', null, h('th', null, 'Puerta'), h('th', null, 'Entradas'), h('th', null, 'Salida'))),
+          h('tbody', null, r.gates.filter(g => g.pins.some(n => r.use[n])).map(g => h('tr', null, h('td', { class: 'cant' }, g.gi + 1), h('td', null, g.pins.slice(0, -1).map((n, k) => n + '=' + g.lv[k]).join('  ')), h('td', null, g.pins[g.pins.length - 1] + '=' + g.out)))));
+        box.append(tb);
+      }
+    }
     if (p.k === 'NPN') box.append(h('span', { class: 'tl-dim' }, 'PN2222: con la cara plana hacia ti, de izquierda a derecha E-B-C.'));
-    if (p.k !== 'BTN' && p.k !== 'OPTO') box.append(h('span', { class: 'tl-dim' }, '↔ Arrastra una pata (círculo naranja) para alargarla o acortarla: el componente ocupa lo que tú quieras.'));
+    if (p.k !== 'BTN' && p.k !== 'OPTO' && p.k !== 'IC') box.append(h('span', { class: 'tl-dim' }, '↔ Arrastra una pata (círculo naranja) para alargarla o acortarla: el componente ocupa lo que tú quieras.'));
     box.append(h('button', { type: 'button', class: 'btn sm sec', onclick: () => rotSel(1) }, '↻ Girar en el esquema'));
     box.append(h('button', { type: 'button', class: 'btn sm sec', title: 'Ctrl+D', onclick: dupSel }, '⧉ Duplicar componente'));
     box.append(h('button', { type: 'button', class: 'btn sm warn', onclick: delSel }, '🗑 Quitar'));
@@ -5907,7 +10446,7 @@ function viewTaller(exId) {
     const p = C.parts.find(x => x.id === sel.id); if (!p) return;
     const r0 = ROWS.indexOf(p.pins[0][1]);
     const offs = p.pins.map(h => [h[0] - p.pins[0][0], ROWS.indexOf(h[1]) - r0]);
-    setTool('place', p.k, { offs, val: p.val, color: p.color, pos: p.pos });
+    setTool('place', p.k, { offs, val: p.val, color: p.color, pos: p.pos, fam: p.fam });
     setStatusMsg('Copia de ' + p.name + ': pulsa donde quieras ponerla (puedes poner varias). Esc para terminar.');
   }
   function rotSel(d) {
@@ -5928,11 +10467,12 @@ function viewTaller(exId) {
     if (!pinsValid(pins)) { setStatusMsg('Ahí no cabe: hay un agujero ocupado o se sale de la placa.'); return false; }
     pushUndo();
     const p = { id: gid('p'), k: kind, name: autoName(kind), pins };
-    if (tool.tpl) { if (tool.tpl.val != null) p.val = tool.tpl.val; if (tool.tpl.color) p.color = tool.tpl.color; if (tool.tpl.pos != null) p.pos = tool.tpl.pos; }
+    if (tool.tpl) { if (tool.tpl.val != null) p.val = tool.tpl.val; if (tool.tpl.color) p.color = tool.tpl.color; if (tool.tpl.pos != null) p.pos = tool.tpl.pos; if (tool.tpl.fam) p.fam = tool.tpl.fam; }
     else {
       const v = defVal(kind); if (v != null) p.val = v;
       if (kind === 'LED') p.color = 'rojo';
       if (kind === 'PAD') p.val = 'PUNTO';
+      if (kind === 'IC') p.fam = 'HC';
     }
     C.parts.push(p);
     sel = { t: 'part', id: p.id };
@@ -5958,7 +10498,7 @@ function viewTaller(exId) {
     const prev = Object.values(store.items).find(c => c.fromEj === id);
     if (prev) { switchTo(prev.id); setStatusMsg('Ejemplo abierto (tu copia). Si quieres volver al original, bórralo con «Borrar» y cárgalo otra vez.'); return; }
     let n = 0;
-    const parts = ex.parts.map(p => ({ id: 'p' + (++n), k: p.k, name: p.name, pins: p.pins.map(h => [h[0], h[1]]), val: (+p.val > 0 || KIND[p.k].pre === 'T') ? p.val : defVal(p.k), color: p.color }));
+    const parts = ex.parts.map(p => ({ id: 'p' + (++n), k: p.k, name: p.name, pins: p.pins.map(h => [h[0], h[1]]), val: (+p.val > 0 || KIND[p.k].pre === 'T') ? p.val : defVal(p.k), color: p.color, fam: p.fam }));
     const wires = ex.wires.map(w => ({ id: 'w' + (++n), a: [w.a[0], w.a[1]], b: [w.b[0], w.b[1]], col: w.col }));
     newCircuit('Ejemplo: ' + ex.title.replace(/^F\d+ · /, ''), { parts, wires });
     C.fromEj = id; persist();
@@ -6005,6 +10545,7 @@ function viewTaller(exId) {
       const q = { id: 'p' + (++n), k: p.k, name: String(p.name || KIND[p.k].pre).slice(0, 8), pins };
       if (p.val != null) q.val = KIND[p.k].pre === 'T' ? String(p.val).slice(0, 16) : p.val;
       if (p.color) q.color = LEDC[p.color] ? p.color : 'rojo';
+      if (p.k === 'IC') { q.val = CHIPS[String(p.val)] ? String(p.val) : '7400'; q.fam = p.fam === 'LS' ? 'LS' : 'HC'; }
       if (p.k === 'POT' && +p.pos >= 0 && +p.pos <= 1) q.pos = +p.pos;
       if (['R', 'LDR', 'NTC', 'POT', 'CAP'].includes(p.k) && !(+p.val > 0)) q.val = defVal(p.k);
       parts.push(q);
@@ -6243,6 +10784,7 @@ function viewTaller(exId) {
 
   /* ---------- construcción de la interfaz ---------- */
   function icon(kind) {
+    if (kind === 'IC') return '<svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8" y="6" width="18" height="22" rx="2"/><path d="M13,6A4,4 0 0 0 21,6M4,10H8M4,15H8M4,20H8M4,25H8M26,10H30M26,15H30M26,20H30M26,25H30"/></svg>';
     const p = { id: 'i', k: kind, name: '', val: defVal(kind), color: 'rojo' };
     INK = 'currentColor';
     const sy = symSch(p, 0);
