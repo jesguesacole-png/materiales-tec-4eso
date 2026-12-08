@@ -474,6 +474,10 @@ select{max-width:100%}
 .tl-gcv{width:100%;height:210px;display:block;color:var(--ink)}
 
 .tl-kit{margin:.6rem 0;padding:.6rem .9rem;border-radius:10px;background:#fff7e6;border:1px solid #f0c36a;color:#5b3d00}.tl-kit ul{margin:.3rem 0 0 1.1rem;padding:0}
+
+.tl-how td:nth-child(3),.tl-how td:nth-child(4){font-size:.92em}.tl-how tr.on{background:#eef6ff}.tl-howb h3{margin:.4rem 0 .3rem}.tl-role{display:block;max-width:34rem}
+
+.tl-q{margin:.35rem 0;padding:.4rem .7rem;border:1px solid var(--line,#d9e0ea);border-radius:8px;background:#fafcff}.tl-q summary{cursor:pointer;font-weight:600}.tl-q p{margin:.4rem 0 0}
 </style>
 </head>
 <body>
@@ -4557,6 +4561,21 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "La corriente sale del +, atraviesa la resistencia y el LED y vuelve al −. El LED aguanta unos 20 mA y se «come» unos 2 V; la resistencia absorbe los 3 V restantes: I = (5 − 2) / 330 ≈ 9 mA. Sin resistencia el LED se quemaría.",
+"roles": {
+"R1": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Convierte la corriente en luz. Solo conduce en un sentido: ánodo (pata larga) hacia el +. Cae unos 2 V."
+},
+"preg": [
+[
+"¿Qué pasaría si quitas R1 y conectas el LED directamente a 5 V? Pruébalo en el Taller con la simulación.",
+"La corriente no tiene nada que la limite y pasaría de los 20 mA que aguanta el LED: se quemaría. El Taller te lo avisa."
+],
+[
+"Si cambias R1 de 330 Ω a 1 kΩ, ¿el LED luce más o menos? Calcula la corriente.",
+"Luce menos: I = (5 − 2) / 1000 = 3 mA, frente a los 9 mA de antes. Más resistencia, menos corriente."
+]
 ]
 },
 {
@@ -4618,6 +4637,21 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Dos resistencias en serie se reparten la tensión de la fuente. En el punto medio queda V_out = V_in · R2 / (R1 + R2). Con 10 kΩ y 10 kΩ sale la mitad, 2,5 V. Cambia los valores y comprueba la fórmula con la simulación.",
+"roles": {
+"R1": "Resistencia de arriba: se «queda» la parte de tensión que no sale por V_out.",
+"R2": "Resistencia de abajo: la tensión entre sus extremos es la V_out. Cuanto mayor sea respecto a R1, mayor es V_out."
+},
+"preg": [
+[
+"Si R2 vale el doble que R1, ¿cuánto vale V_out con 5 V?",
+"V_out = 5 · 2R / (R + 2R) = 5 · 2/3 ≈ 3,33 V. Solo importa la proporción entre las dos resistencias."
+],
+[
+"¿Por qué un divisor sirve para medir una magnitud con un sensor?",
+"Si una de las resistencias es un sensor (LDR, NTC…), al cambiar su resistencia cambia V_out: la magnitud física se convierte en una tensión."
+]
 ]
 },
 {
@@ -4668,6 +4702,20 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Un potenciómetro es un divisor de tensión ajustable. Con los extremos a + y −, la pata central da una tensión entre 0 y 5 V según giras el eje. Muévelo con el control deslizante de sus propiedades.",
+"roles": {
+"P1": "Resistencia variable de 3 patas: los extremos son el total (10 kΩ); la central (cursor) toma la tensión intermedia según la posición del eje."
+},
+"preg": [
+[
+"Con el cursor en el extremo del +, ¿cuánto vale la tensión de la pata central?",
+"5 V: la pata central queda unida al +. En el otro extremo valdría 0 V; en medio, una tensión intermedia."
+],
+[
+"¿En qué aparatos de casa hay un potenciómetro?",
+"Por ejemplo, el volumen de una radio o altavoz, el regulador de luz, el mando de una cocina…: ajustan una tensión o una resistencia girando un eje."
+]
 ]
 },
 {
@@ -4728,6 +4776,21 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "La LDR cambia su resistencia con la luz: baja con mucha luz y sube en sombra. Con una resistencia fija forma un divisor de tensión y así la luz se convierte en una tensión que se puede medir. Cambia la luz en la barra de simulación y mira V_out.",
+"roles": {
+"LDR1": "Sensor de luz: unos pocos kΩ con luz, cientos de kΩ casi a oscuras. No tiene polaridad.",
+"R1": "Resistencia fija (10 kΩ) del divisor: junto a la LDR fija la tensión de salida."
+},
+"preg": [
+[
+"Al tapar la LDR, ¿V_out sube o baja? (La LDR está abajo, con R arriba.)",
+"Sube: al tapar, la LDR aumenta su resistencia y en un divisor la parte con más resistencia se lleva más tensión."
+],
+[
+"¿Qué cambia realmente en la LDR cuando le da la luz?",
+"Su resistencia (baja con más luz). La tensión y la corriente cambian como consecuencia."
+]
 ]
 },
 {
@@ -4789,6 +4852,21 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Al cerrar el circuito, el condensador se carga a través de R1. Al principio entra mucha corriente y la tensión sube deprisa; después cada vez más despacio hasta los 5 V. El tiempo característico es τ = R · C = 100 kΩ · 100 µF = 10 s; a los 5τ está prácticamente cargado. Activa la simulación y observa la gráfica.",
+"roles": {
+"R1": "Frena la carga: cuanto mayor es, más tarda en cargarse el condensador.",
+"C1": "Almacena carga: su tensión sube de 0 a 5 V. Es electrolítico: la pata larga (+) va al positivo."
+},
+"preg": [
+[
+"Si cambias R1 a 10 kΩ, ¿el condensador tarda más o menos en cargarse? ¿Cuánto vale ahora τ?",
+"Tarda menos: τ = R · C = 10 000 Ω · 0,0001 F = 1 s. Con menos resistencia entra más corriente y se carga antes."
+],
+[
+"¿Cuánta tensión tiene el condensador tras un tiempo τ?",
+"Alrededor del 63 % de la tensión final: unos 3,2 V si la fuente es de 5 V. A los 5τ está casi al 100 %."
+]
 ]
 },
 {
@@ -4927,6 +5005,24 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "El pulsador manda una pequeña corriente a la base del transistor a través de R2 (≈ 0,8 mA). Eso basta para que el transistor deje pasar una corriente mucho mayor del colector al emisor y el LED se encienda. Al soltar, no hay corriente de base y el transistor se corta: LED apagado. El transistor actúa como un interruptor accionado por corriente.",
+"roles": {
+"SW1": "Da la orden: cierra el paso de corriente hacia la base.",
+"R2": "Resistencia de base: limita la corriente de base a ≈ 0,8 mA (I = (5 − 0,7) / 5100) para no estropear el transistor.",
+"T1": "PN2222 (NPN): con corriente en la base conduce entre colector y emisor; sin ella está cortado.",
+"R1": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Convierte la corriente en luz. Solo conduce en un sentido: ánodo (pata larga) hacia el +. Cae unos 2 V."
+},
+"preg": [
+[
+"¿Qué pasaría si quitas R2 y unes el pulsador directamente a la base?",
+"La corriente de base solo la limitaría la propia unión (≈ 0,7 V): sería demasiado grande y podría dañar el transistor o la fuente."
+],
+[
+"El LED no se enciende al pulsar. ¿Qué tres cosas revisarías primero?",
+"Que el emisor esté bien identificado (el orden de patas del PN2222 varía), que el LED esté en el sentido correcto y que el pulsador llegue de verdad a la base por R2."
+]
 ]
 },
 {
@@ -5050,6 +5146,23 @@ const TALLER_EJ = [
 ],
 "col": "rojo"
 }
+],
+"how": "Un zumbador consume mucha más corriente (unos 30 mA) de la que conviene pasar por un pulsador. Al pulsar, una corriente pequeña llega a la base de T1 a través de R1; el transistor conduce y es él quien alimenta el zumbador, que suena.",
+"roles": {
+"SW1": "Da la orden al transistor; por él pasa solo la corriente pequeña de base.",
+"R1": "Resistencia de base: limita la corriente que entra en el transistor.",
+"T1": "Amplifica: con poca corriente de base maneja la corriente grande del zumbador.",
+"BZ1": "Zumbador activo: lleva dentro su oscilador y suena con solo darle corriente continua. Respeta el + marcado."
+},
+"preg": [
+[
+"¿Por qué no se conecta el zumbador directamente al pulsador?",
+"Consume unos 30 mA: el transistor permite que el pulsador solo mande una corriente pequeña (la de base) y que sea el transistor quien alimente el zumbador."
+],
+[
+"¿Qué pasa si inviertes la polaridad del zumbador?",
+"No suena: es activo y tiene polaridad. El + marcado va hacia la fuente."
+]
 ]
 },
 {
@@ -5228,6 +5341,24 @@ const TALLER_EJ = [
 ],
 "col": "rojo"
 }
+],
+"how": "Dos transistores en cadena (Darlington): el emisor del primero alimenta la base del segundo y las ganancias se multiplican (β ≈ β1 · β2). Así basta la minúscula corriente que pasa por tu dedo entre las dos etiquetas para encender el LED.",
+"roles": {
+"R1": "Protege la base de T1: limita la corriente si los dos contactos llegan a tocarse.",
+"T1": "Primer transistor: amplifica la corriente del dedo y se la entrega a T2.",
+"T2": "Segundo transistor: la amplifica otra vez y maneja el LED.",
+"R2": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Convierte la corriente en luz. Solo conduce en un sentido: ánodo (pata larga) hacia el +. Cae unos 2 V."
+},
+"preg": [
+[
+"¿Por qué se enciende el LED con solo tocar los dos contactos con el dedo?",
+"Por el dedo pasa una corriente de microamperios; los dos transistores en cadena la amplifican miles de veces y bastan para encender el LED."
+],
+[
+"Si en lugar de un Darlington usaras un solo transistor, ¿qué cambiaría?",
+"La ganancia sería mucho menor (solo β en lugar de β1 · β2) y probablemente el LED no se encendería con el dedo."
+]
 ]
 },
 {
@@ -5380,6 +5511,24 @@ const TALLER_EJ = [
 ],
 "col": "rojo"
 }
+],
+"how": "R1 (100 kΩ) y la LDR forman un divisor que da tensión a la base de T1. Con luz, la LDR tiene poca resistencia, la base queda por debajo de ≈ 0,7 V y T1 no conduce: LED apagado. A oscuras la resistencia de la LDR sube, la tensión de base supera 0,7 V, T1 conduce y el LED se enciende.",
+"roles": {
+"R1": "Parte de arriba del divisor (100 kΩ).",
+"LDR1": "Sensor de luz: cuando oscurece su resistencia sube y con ella la tensión de la base.",
+"T1": "Interruptor: conduce cuando la base supera ≈ 0,7 V.",
+"R2": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Convierte la corriente en luz. Solo conduce en un sentido: ánodo (pata larga) hacia el +. Cae unos 2 V."
+},
+"preg": [
+[
+"Con la luz de la clase el LED está apagado. ¿Por qué?",
+"La LDR tiene poca resistencia, deja la base por debajo de ≈ 0,7 V y el transistor no conduce."
+],
+[
+"Si pones R1 de 10 kΩ en lugar de 100 kΩ, ¿el LED se enciende antes o después al oscurecer?",
+"Antes, con más luz: ahora basta una LDR de unos 1,6 kΩ para que la base llegue a 0,7 V, frente a unos 16 kΩ con 100 kΩ. Con 100 kΩ hace falta más oscuridad."
+]
 ]
 },
 {
@@ -5548,6 +5697,24 @@ const TALLER_EJ = [
 ],
 "col": "rojo"
 }
+],
+"how": "La NTC (arriba) y el potenciómetro (abajo) forman un divisor que gobierna la base de T1. Al calentarse, la resistencia de la NTC baja y la tensión de la base sube; al pasar ≈ 0,7 V el transistor conduce y el LED avisa. El potenciómetro ajusta a qué temperatura salta el aviso. Cambia la temperatura en la barra de simulación.",
+"roles": {
+"NTC1": "Sensor de temperatura: su resistencia BAJA al calentarse (10 kΩ a 25 °C).",
+"P1": "Resistencia ajustable: gira el eje para elegir la temperatura de disparo.",
+"T1": "Interruptor: conduce cuando la base supera ≈ 0,7 V.",
+"R2": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Convierte la corriente en luz. Solo conduce en un sentido: ánodo (pata larga) hacia el +. Cae unos 2 V."
+},
+"preg": [
+[
+"Al calentar la NTC con los dedos, ¿qué pasa con su resistencia, con la tensión de la base y con el LED?",
+"La resistencia baja, la tensión de la base sube y el LED se enciende."
+],
+[
+"¿Para qué sirve el potenciómetro?",
+"Para ajustar la temperatura de disparo: cambia el reparto del divisor y por tanto cuánto hay que calentar la NTC para llegar a 0,7 V en la base."
+]
 ]
 },
 {
@@ -5727,6 +5894,26 @@ const TALLER_EJ = [
 ],
 "col": "rojo"
 }
+],
+"how": "Al pulsar, C1 se carga enseguida a través de R1 y mantiene la base de T1 activa por R2: el LED se enciende. Al soltar, C1 se descarga despacio a través de R2 y la base se queda alimentada unos segundos, hasta que la tensión cae por debajo de ≈ 0,7 V y la luz se apaga sola. El tiempo depende de R2 · C1.",
+"roles": {
+"SW1": "Carga el condensador y enciende la luz mientras lo pulsas.",
+"R1": "Limita la corriente de carga de C1 (y el golpe al pulsar).",
+"C1": "Hace de memoria de tiempo: se carga al pulsar y al soltar se descarga despacio, manteniendo el transistor conduciendo.",
+"R2": "Resistencia de base: junto con C1 decide cuánto tarda en apagarse.",
+"T1": "Interruptor: conduce mientras haya tensión suficiente en la base.",
+"R3": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Convierte la corriente en luz. Solo conduce en un sentido: ánodo (pata larga) hacia el +. Cae unos 2 V."
+},
+"preg": [
+[
+"¿Qué pasa si cambias R2 de 10 kΩ a 100 kΩ? ¿Y qué hay que tocar para que la luz dure más?",
+"La descarga del condensador es más lenta, así que la luz dura más (más R2 o más C1 = más tiempo, porque el tiempo depende de R · C)."
+],
+[
+"¿Por qué la luz no se apaga en cuanto sueltas el pulsador?",
+"Porque C1 está cargado y sigue dando corriente a la base mientras se descarga despacio."
+]
 ]
 },
 {
@@ -5888,6 +6075,24 @@ const TALLER_EJ = [
 ],
 "col": "rojo"
 }
+],
+"how": "Pulsar SW1 enciende el LED interno del 4N35 (lado de mando). Su luz activa el fototransistor interno (lado de trabajo), que deja pasar corriente por el LED verde. Entre los dos lados solo viaja luz, no hay conexión eléctrica: es un aislamiento galvánico, igual que hace un relé pero con luz.",
+"roles": {
+"SW1": "Da la orden en el circuito de mando.",
+"R1": "Limita la corriente del LED interno del optoacoplador.",
+"U1": "4N35: dentro hay un LED (patas 1 y 2) y un fototransistor (patas 5 colector y 4 emisor); la base (6) no se usa.",
+"R2": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "LED del circuito de trabajo: se enciende cuando el fototransistor conduce."
+},
+"preg": [
+[
+"¿Qué ventaja tiene el optoacoplador sobre conectar directamente los dos circuitos?",
+"Los separa eléctricamente: solo pasa luz. Si el circuito de trabajo tiene problemas o más tensión, el de mando queda protegido."
+],
+[
+"¿Qué hace el LED interno del 4N35?",
+"Al pasar corriente emite luz, que activa el fototransistor del otro lado."
+]
 ]
 },
 {
@@ -6000,6 +6205,23 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Un transistor invierte. Con la entrada a 0 (sin pulsar), T1 está cortado y R1 sube la salida a 1 (5 V). Con la entrada a 1 (pulsado), T1 conduce y hunde la salida a 0 V. La salida es siempre lo contrario de la entrada: puerta NOT.",
+"roles": {
+"SW1": "Entrada A: pulsado = 1, sin pulsar = 0.",
+"R2": "Resistencia de base: limita la corriente que entra en T1.",
+"T1": "Invierte la señal: si conduce, la salida cae a 0.",
+"R1": "Resistencia de colector («pull-up»): lleva la salida a 5 V cuando T1 no conduce."
+},
+"preg": [
+[
+"Escribe la tabla de verdad de este circuito.",
+"Entrada 0 → salida 1; entrada 1 → salida 0."
+],
+[
+"¿Para qué sirve la resistencia R1?",
+"Sube la salida a 1 cuando el transistor no conduce. Sin ella la salida quedaría «al aire»."
+]
 ]
 },
 {
@@ -6189,6 +6411,26 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Dos transistores en serie: la salida solo baja a 0 cuando los dos conducen, es decir, con A = 1 y B = 1. En cualquier otro caso R1 la mantiene a 1. Tabla de la NAND: 00→1, 01→1, 10→1, 11→0.",
+"roles": {
+"SW1": "Entrada A.",
+"SW2": "Entrada B.",
+"R2": "Base de T1: limita su corriente.",
+"R3": "Base de T2: limita su corriente.",
+"T1": "Conduce si A = 1.",
+"T2": "Conduce si B = 1. En serie con T1: tienen que conducir los dos para bajar la salida.",
+"R1": "Resistencia de colector («pull-up»): lleva la salida a 1 salvo que ambos transistores conduzcan."
+},
+"preg": [
+[
+"Completa la tabla de verdad de la NAND.",
+"00 → 1; 01 → 1; 10 → 1; 11 → 0. La salida solo baja cuando A y B valen 1."
+],
+[
+"¿Por qué los dos transistores están en serie y no en paralelo?",
+"En serie la salida solo baja si conducen los dos (AND negada). En paralelo bajaría si conduce cualquiera: sería una NOR."
+]
 ]
 },
 {
@@ -6364,6 +6606,25 @@ const TALLER_EJ = [
 ],
 "col": "rojo"
 }
+],
+"how": "Igual que la luz de escalera: al pulsar, los condensadores C1 y C2 (100 µF en paralelo, 200 µF) se cargan por R1 y excitan la base de T1, que enciende la estrella. Al soltar se descargan despacio por R2 y la estrella se apaga poco a poco (apagado lento).",
+"roles": {
+"SW1": "Pulsar para encender.",
+"R1": "Limita la corriente de carga de los condensadores.",
+"C1": "Memoria de tiempo; junto con C2 suma 200 µF.",
+"C2": "En paralelo con C1: dobla la capacidad y por tanto el tiempo de apagado.",
+"R2": "Resistencia de base: con los condensadores fija la duración.",
+"T1": "Maneja la estrella (LED) con la corriente que da la base."
+},
+"preg": [
+[
+"¿Qué cambiaría si quitaras C2?",
+"La capacidad se reduciría a la mitad (100 µF) y la estrella se apagaría en aproximadamente la mitad de tiempo."
+],
+[
+"¿Qué hace R1 de 100 Ω?",
+"Limita la corriente de carga de los condensadores al pulsar, para no forzar el pulsador ni la fuente."
+]
 ]
 },
 {
@@ -6851,6 +7112,37 @@ const TALLER_EJ = [
 ],
 "col": "naranja"
 }
+],
+"how": "Tres bloques. 1) Oscilador (Q1 y Q2): dos transistores que se encienden por turnos (multivibrador astable); cada vuelta carga los condensadores C1 y C2. 2) Interruptor de noche (T4 + LDR): con luz, la LDR deja pasar corriente a la base de T4, que anula la entrada del controlador; de noche se libera. 3) Controlador (T1 y los condensadores Cb): enciende la estrella con apagado lento. Resultado: la estrella se ilumina de forma cíclica y solo de noche.",
+"roles": {
+"Q1": "Transistor del oscilador (con Q2 se enciende y apaga por turnos).",
+"Q2": "Segundo transistor del oscilador.",
+"Rc1": "Resistencia de colector de Q1.",
+"Rc2": "Resistencia de colector de Q2.",
+"Rb1": "Resistencia de base de Q1 (100 kΩ): con el condensador fija el ritmo.",
+"Rb2": "Resistencia de base de Q2 (100 kΩ): con el condensador fija el ritmo.",
+"D1": "Diodo: deja salir el pulso del oscilador en un solo sentido, hacia los condensadores. Banda = cátodo.",
+"C1": "Condensador de acoplamiento del oscilador (10 µF).",
+"C2a": "Almacena los pulsos del oscilador (con C2b suma 200 µF).",
+"C2b": "En paralelo con C2a.",
+"R1": "Limita la corriente de carga de los condensadores a la salida del oscilador.",
+"T4": "Interruptor de noche: con luz conduce y bloquea la entrada del controlador.",
+"Rt": "Resistencia de base de T4.",
+"LDR1": "Sensor de luz del interruptor de noche.",
+"Cb1": "Memoria de tiempo del controlador (apagado lento).",
+"Cb2": "En paralelo con Cb1.",
+"R2": "Resistencia de base de T1.",
+"T1": "Maneja la estrella."
+},
+"preg": [
+[
+"¿Por qué el circuito solo funciona de noche?",
+"De día la LDR deja pasar corriente a la base de T4, que conduce y bloquea la entrada del controlador. De noche T4 se corta y la entrada queda libre."
+],
+[
+"¿Qué hace el oscilador de dos transistores?",
+"Se enciende y apaga por turnos; cada impulso carga los condensadores, y así la estrella se ilumina de forma repetida."
+]
 ]
 },
 {
@@ -7127,6 +7419,26 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Una puerta AND vale 1 solo si sus dos entradas valen 1: el LED se enciende únicamente con A y B pulsados. Cambia el chip a 7432 (OR), 7400 (NAND) o 7486 (XOR) en sus propiedades y comprueba su tabla de verdad. Los chips no vienen en la caja: aquí son virtuales.",
+"roles": {
+"U1": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico. Usa la puerta de las patas 1 y 2 (entradas) y 3 (salida).",
+"SW1": "Es la entrada: en reposo la resistencia de 10 kΩ mantiene el 0; al pulsar llegan 5 V y la entrada pasa a 1.",
+"SW2": "Es la entrada: en reposo la resistencia de 10 kΩ mantiene el 0; al pulsar llegan 5 V y la entrada pasa a 1.",
+"R1": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R2": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R3": "Limita la corriente del LED a unos unos 5 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Muestra la salida: encendido = 1."
+},
+"preg": [
+[
+"Completa la tabla de verdad de la AND y comprueba con el Taller.",
+"00 → 0; 01 → 0; 10 → 0; 11 → 1."
+],
+[
+"Cambia el chip a 7432 y a 7486. ¿Qué tabla sale en cada uno?",
+"7432 (OR): 00→0, 01→1, 10→1, 11→1. 7486 (XOR): 00→0, 01→1, 10→1, 11→0."
+]
 ]
 },
 {
@@ -7333,6 +7645,24 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "El inversor 7404 da a la salida lo contrario de la entrada. Sin pulsar entra un 0 y sale un 1 (LED encendido); al pulsar entra un 1 y sale un 0 (LED apagado).",
+"roles": {
+"U1": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico.",
+"SW1": "Es la entrada: en reposo la resistencia de 10 kΩ mantiene el 0; al pulsar llegan 5 V y la entrada pasa a 1.",
+"R1": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R2": "Limita la corriente del LED.",
+"LED1": "Muestra la salida: encendido = 1."
+},
+"preg": [
+[
+"¿Qué valor tiene la entrada si no pulsas? ¿Y la salida?",
+"La resistencia pull-down mantiene la entrada a 0 y la salida es 1: el LED está encendido."
+],
+[
+"¿Para qué sirve la resistencia R1 de 10 kΩ?",
+"Mantiene la entrada a 0 cuando no se pulsa. Sin ella estaría «al aire» y el LED podría encenderse o apagarse al azar."
+]
 ]
 },
 {
@@ -7631,6 +7961,26 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "La NAND es una puerta universal. La primera NAND da A·B negado; la segunda tiene las dos entradas unidas, así que hace de NOT y lo vuelve a invertir. Dos NAND = una AND.",
+"roles": {
+"U1": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico. Usa dos de sus cuatro NAND.",
+"SW1": "Es la entrada: en reposo la resistencia de 10 kΩ mantiene el 0; al pulsar llegan 5 V y la entrada pasa a 1.",
+"SW2": "Es la entrada: en reposo la resistencia de 10 kΩ mantiene el 0; al pulsar llegan 5 V y la entrada pasa a 1.",
+"R1": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R2": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R3": "Limita la corriente del LED.",
+"LED1": "Muestra la salida final: encendido = 1."
+},
+"preg": [
+[
+"Demuestra con una tabla que la segunda NAND hace de NOT.",
+"Con las dos entradas unidas vale NAND(x, x) = NOT x. La primera da NOT(A·B); la segunda la invierte y sale A·B."
+],
+[
+"¿Cuántas NAND necesitarías para construir una OR?",
+"Tres: dos hacen de NOT en cada entrada y la tercera une los resultados (De Morgan: A + B = NOT(NOT A · NOT B))."
+]
 ]
 },
 {
@@ -8056,6 +8406,29 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Suma dos bits A y B. La suma sale de una XOR (1 si las entradas son distintas) y la llevada de una AND (1 solo si las dos valen 1). Con A = B = 1: suma 0 y llevada 1, es decir, 1 + 1 = 10 en binario.",
+"roles": {
+"U1": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico. Es el 7486: puertas XOR. Calcula la SUMA.",
+"U2": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico. Es el 7408: puertas AND. Calcula la LLEVADA.",
+"SW1": "Entrada A (va a los dos chips).",
+"SW2": "Entrada B (va a los dos chips).",
+"R1": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R2": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R3": "Limita la corriente del LED de la suma.",
+"LED1": "Suma (XOR): encendido = 1.",
+"R4": "Limita la corriente del LED de la llevada.",
+"LED2": "Llevada (AND): encendido = 1."
+},
+"preg": [
+[
+"Rellena la tabla: A, B → suma, llevada.",
+"00 → 0,0; 01 → 1,0; 10 → 1,0; 11 → 0,1."
+],
+[
+"¿Qué le falta para sumar números de dos bits?",
+"Un sumador completo en cada columna que también reciba la llevada de la columna anterior."
+]
 ]
 },
 {
@@ -8565,6 +8938,29 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "F = A·B + A·C + B·C: la salida es 1 cuando al menos dos entradas valen 1. Tres puertas AND (7408) calculan A·B, A·C y B·C, y dos puertas OR (7432) las unen. Es el circuito que sale de la tabla de verdad y el mapa de Karnaugh de la práctica 12.",
+"roles": {
+"U1": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico. Es el 7408: tres de sus AND calculan los productos A·B, A·C y B·C.",
+"U2": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico. Es el 7432: dos OR suman los tres productos.",
+"SW1": "Entrada A.",
+"SW2": "Entrada B.",
+"SW3": "Entrada C.",
+"R1": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R2": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R3": "Resistencia «pull-down»: mientras no pulsas, lleva la entrada a 0 V. Sin ella la entrada quedaría «al aire» y valdría cualquier cosa.",
+"R4": "Limita la corriente del LED.",
+"LED1": "Salida F: se enciende si hay mayoría de unos."
+},
+"preg": [
+[
+"Comprueba con el Taller las 8 combinaciones. ¿Cuándo se enciende el LED?",
+"Cuando al menos dos de A, B, C valen 1 (011, 101, 110, 111)."
+],
+[
+"¿Por qué se necesitan dos OR?",
+"Cada OR solo tiene dos entradas y hay tres productos que sumar: la primera suma dos y la segunda añade el tercero."
+]
 ]
 },
 {
@@ -8904,6 +9300,28 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Dos NAND con sus salidas cruzadas forman una memoria de 1 bit (biestable SR). Aquí las entradas están a 1 en reposo y se ponen a 0 al pulsar. Pulsar S pone Q = 1 y R pone Q = 0. Al soltar, el circuito recuerda el último valor porque cada salida mantiene a la otra.",
+"roles": {
+"U1": "Alimentado por VCC (pata 14) al +5 V y GND (pata 7) al −. Trabaja con 0 y 1: 0 V = 0 lógico, 5 V = 1 lógico. Dos de sus NAND, con la salida de cada una conectada a la entrada de la otra.",
+"SW1": "S (Set): al pulsar, la entrada baja a 0 y Q pasa a 1.",
+"SW2": "R (Reset): al pulsar, la entrada baja a 0 y Q pasa a 0.",
+"R1": "Resistencia «pull-up»: mantiene la entrada a 1 mientras no pulsas.",
+"R2": "Resistencia «pull-up»: mantiene la entrada a 1 mientras no pulsas.",
+"R3": "Limita la corriente del LED rojo.",
+"LED1": "Q: encendido = 1 (memoria en 1).",
+"R4": "Limita la corriente del LED verde.",
+"LED2": "Q negada: encendido cuando Q = 0."
+},
+"preg": [
+[
+"Pulsa S, suéltalo y pulsa R. ¿Qué LED está encendido en cada paso?",
+"Tras S: Q (rojo) encendido. Al soltarlo sigue igual. Tras R: se apaga Q y se enciende el verde."
+],
+[
+"¿Qué pasa si pulsas S y R a la vez?",
+"Las dos salidas valen 1 (estado prohibido) y, al soltar, el resultado depende de qué botón se suelte antes: no es fiable."
+]
 ]
 },
 {
@@ -9020,6 +9438,23 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Los pulsadores van uno detrás de otro (en serie): la corriente solo llega al LED si los dos están cerrados. Es una puerta AND hecha con interruptores: LED = A · B.",
+"roles": {
+"SW1": "Entrada A: cierra o abre el camino.",
+"SW2": "Entrada B: en serie con A.",
+"R1": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Salida: se enciende solo con A y B pulsados."
+},
+"preg": [
+[
+"¿Qué pasa si un solo pulsador está pulsado?",
+"El LED sigue apagado: el camino sigue abierto en el otro. Solo se enciende con A y B."
+],
+[
+"Escribe la tabla de verdad.",
+"00 → 0; 01 → 0; 10 → 0; 11 → 1."
+]
 ]
 },
 {
@@ -9147,6 +9582,23 @@ const TALLER_EJ = [
 ],
 "col": "negro"
 }
+],
+"how": "Los pulsadores van en paralelo: basta con que uno esté cerrado para que la corriente llegue al LED. Es una puerta OR hecha con interruptores: LED = A + B.",
+"roles": {
+"SW1": "Entrada A: da un camino a la corriente.",
+"SW2": "Entrada B: segundo camino, en paralelo con A.",
+"R1": "Limita la corriente del LED a unos 9 mA (I = (5 − 2) / 330): luce bien y no se quema.",
+"LED1": "Salida: se enciende con A, con B o con los dos."
+},
+"preg": [
+[
+"¿Qué pasa si pulsas los dos a la vez?",
+"El LED se enciende igual: con uno basta, y con los dos hay dos caminos."
+],
+[
+"Escribe la tabla de verdad.",
+"00 → 0; 01 → 1; 10 → 1; 11 → 1."
+]
 ]
 }
 ];
@@ -9708,6 +10160,37 @@ function viewTaller(exId) {
     return { sum, det, cab, pads: C.parts.filter(p => p.k === 'PAD').length };
   }
   const pinLbl = (k, nm) => (k === 'NPN' ? { E: 'E · Emisor', B: 'B · Base', C: 'C · Colector' }[nm] : k === 'LED' || k === 'DIODE' ? { A: 'A · Ánodo (+)', K: 'K · Cátodo (−)' }[nm] : k === 'CAP' || k === 'BUZ' ? { '+': '+ Positivo', '-': '− Negativo' }[nm] : k === 'POT' ? ({ '1': 'Extremo 1', W: 'W · Cursor', '2': 'Extremo 2' })[nm] : k === 'IC' ? nm : k === 'OPTO' ? ({ '1': '1 · Ánodo LED', '2': '2 · Cátodo LED', '3': '3 · NC', '4': '4 · Emisor', '5': '5 · Colector', '6': '6 · Base' })[nm] : (k === 'R' || k === 'LDR' || k === 'NTC') ? 'Pata ' + nm : 'Patas ' + nm) || nm;
+  /* qué hace cada pieza (texto general) y qué hace en el ejemplo cargado */
+  function roleGen(p) {
+    switch (p.k) {
+      case 'R': return `Resistencia de ${fmtOhm(p.val)}: se opone al paso de la corriente. Cuanto mayor es, menos corriente pasa (ley de Ohm: I = V / R). Sirve para proteger componentes o para fijar tensiones.`;
+      case 'LED': return 'LED: diodo que emite luz cuando pasa corriente. Solo conduce en un sentido (ánodo = pata larga, hacia el +) y necesita siempre una resistencia en serie.';
+      case 'CAP': return `Condensador de ${fmtCap(p.val)}: almacena carga. Se carga y se descarga poco a poco (el tiempo depende de R · C). Si es electrolítico, la pata larga es el +.`;
+      case 'DIODE': return 'Diodo 1N4007: deja pasar la corriente en un solo sentido (del ánodo al cátodo, el de la banda).';
+      case 'NPN': return 'Transistor PN2222 (NPN): interruptor controlado por corriente. Una corriente pequeña en la base (B) deja pasar una corriente grande del colector (C) al emisor (E).';
+      case 'BTN': return 'Pulsador: mientras lo pulsas une sus dos lados y cierra el circuito; al soltarlo se abre.';
+      case 'LDR': return 'LDR (fotorresistencia): su resistencia baja con la luz. En un divisor de tensión convierte la luz en una tensión.';
+      case 'NTC': return 'Termistor NTC: su resistencia baja al subir la temperatura (10 kΩ a 25 °C). En un divisor convierte la temperatura en una tensión.';
+      case 'POT': return 'Potenciómetro: resistencia variable de 3 patas. Al girar el eje reparte la resistencia entre los extremos y la pata central; es un divisor de tensión ajustable.';
+      case 'BUZ': return 'Zumbador activo: lleva dentro su oscilador y suena con solo darle corriente continua. Respeta la polaridad (+ marcado).';
+      case 'OPTO': return 'Optoacoplador 4N35: un LED y un fototransistor en el mismo encapsulado. La luz del LED activa el transistor y los dos circuitos quedan aislados eléctricamente.';
+      case 'IC': return `${icName(p)} (${chipOf(p).n}): circuito integrado digital. Trabaja con 0 (0 V) y 1 (5 V). VCC (pata 14) al +5 V y GND (pata 7) al −.`;
+      default: return '';
+    }
+  }
+  const exOf = () => (C.fromEj ? TALLER_EJ.find(e => e.id === C.fromEj) : null);
+  const roleOf = p => { const ex = exOf(); return (ex && ex.roles && ex.roles[p.name]) || ''; };
+  function renderHow() {
+    if (!el.howBody) return;
+    const b = el.howBody; b.replaceChildren();
+    const ex = exOf(), real = C.parts.filter(p => p.k !== 'PAD');
+    if (!real.length) { b.append(h('p', { class: 'tl-dim' }, 'Cuando coloques componentes (o cargues un ejemplo) aquí verás qué hace el circuito y qué hace cada pieza.')); return; }
+    if (ex && ex.how) b.append(h('h3', null, '¿Qué hace este circuito?'), h('p', null, ex.how));
+    if (ex && ex.preg && ex.preg.length) b.append(h('h3', null, '🤔 Piensa y comprueba'), h('p', { class: 'tl-dim' }, 'Intenta responder antes de abrir la respuesta. Muchas las puedes comprobar tú mismo en el Taller cambiando el circuito.'), ...ex.preg.map(([q, a], i) => h('details', { class: 'tl-q' }, h('summary', null, (i + 1) + '. ' + q), h('p', null, h('strong', null, 'Respuesta: '), a))));
+    const order = (a, c) => a.name.localeCompare(c.name, 'es', { numeric: true });
+    b.append(h('h3', null, 'Qué hace cada componente'), h('table', { class: 'tl-bomt tl-how' }, h('thead', null, h('tr', null, h('th', null, 'Ref.'), h('th', null, 'Pieza'), h('th', null, 'Qué hace'), h('th', null, 'En este circuito'))),
+      h('tbody', null, real.slice().sort(order).map(p => h('tr', { class: sel && sel.t === 'part' && sel.id === p.id ? 'on' : '' }, h('td', null, h('strong', null, p.name)), h('td', null, KIND[p.k].n + (['R', 'CAP', 'LED', 'POT', 'NTC'].includes(p.k) ? ' · ' + valLabel(p) : '')), h('td', null, roleGen(p)), h('td', null, roleOf(p) || h('span', { class: 'tl-dim' }, ex ? '—' : 'Aparece al cargar un ejemplo.')))))));
+  }
   /* ¿se puede montar con lo que trae la caja ELEGOO? */
   const KIT_R = [100, 220, 330, 1000, 5100, 10000, 100000];
   const KIT_MAX = { NPN: [5, 'transistores PN2222'], LDR: [2, 'LDR'], NTC: [1, 'termistor NTC'], POT: [1, 'potenciómetro'], BTN: [10, 'pulsadores'], BUZ: [1, 'zumbador activo'], OPTO: [1, 'optoacoplador 4N35'], DIODE: [5, 'diodos 1N4007'] };
@@ -10641,6 +11124,7 @@ function viewTaller(exId) {
     box.append(h('strong', null, KIND[p.k].n));
     const nm = h('input', { type: 'text', value: p.name, maxlength: 8, class: 'w-s', 'aria-label': 'Nombre', onchange: e => { const v = e.target.value.trim().slice(0, 8) || p.name; pushUndo(); p.name = v; redraw(); } });
     box.append(mk('Nombre', nm));
+    box.append(h('span', { class: 'tl-dim tl-role' }, roleOf(p) || roleGen(p)));
     if (['R', 'LDR', 'NTC', 'POT'].includes(p.k)) {
       const dl = 'tl-dl-r';
       box.append(mk('Valor (Ω)', h('input', { type: 'number', min: 1, step: 'any', class: 'num', list: dl, value: p.val, 'aria-label': 'Valor en ohmios', onchange: e => { const v = +e.target.value; if (v > 0) { pushUndo(); p.val = v; redraw(); } } })));
@@ -10693,7 +11177,7 @@ function viewTaller(exId) {
     Object.keys(C.sym).forEach(k => { if (!ids.has(k)) delete C.sym[k]; });
     [...msel].forEach(k => { if (!ids.has(k)) msel.delete(k); });
     if (C.parts.some(p => !C.sym[p.id])) autoLayout(false);
-    renderBoard(); renderSch(); renderProps(); renderStatus(); renderPalette(); renderSimBar(); renderBom();
+    renderBoard(); renderSch(); renderProps(); renderStatus(); renderPalette(); renderSimBar(); renderBom(); renderHow();
     if (!noSave) { C.ts = Date.now(); persist(); }
   }
 
@@ -11152,6 +11636,8 @@ function viewTaller(exId) {
     chk('Nombres', 'labs', render3D), chk('Valores', 'vals', render3D));
   el.p3 = h('section', { class: 'tl-panel tl-p3' + (v3.on ? '' : ' hide'), 'aria-label': 'Vista 3D' }, h('div', { class: 'tl-ph' }, h('strong', null, '🧊 Vista 3D'), h('span', { class: 'tl-dim' }, 'Arrastra para girar · botón central (o Mayús + arrastrar) = mover · rueda = zoom hacia el cursor · pulsa un componente para seleccionarlo. Solo para mirar: se edita en la protoboard de arriba.'), bar3), h('div', { class: 'tl-box3' }, cv3));
   el.main = h('div', { class: 'tl-main' }, panelB, panelS, el.p3);
+  el.howBody = h('div', { class: 'tl-howb' });
+  el.how = h('details', { class: 'card tl-bom tl-howc', open: true }, h('summary', null, '🧠 Cómo funciona: el circuito y cada componente'), el.howBody);
   el.bomBody = h('div', { class: 'tl-bomb' });
   el.bom = h('details', { class: 'card tl-bom', open: true }, h('summary', null, '📋 Lista de materiales de este circuito'),
     h('div', { class: 'tl-bar' }, btn('📋 Copiar lista', () => { const t = bomText(bomData()); const ok = () => setStatusMsg('Lista copiada. Pégala donde quieras.'); try { navigator.clipboard.writeText(t).then(ok, () => download(fname() + '_materiales.txt', t, 'text/plain')); } catch (e) { download(fname() + '_materiales.txt', t, 'text/plain'); } }, 'sec'),
@@ -11177,7 +11663,7 @@ function viewTaller(exId) {
   const root = h('div', { class: 'tl' },
     h('h1', null, '🛠️ Taller de circuitos'),
     h('p', { class: 'muted' }, 'Monta el circuito en una protoboard grande con símbolos de esquema y mira cómo se dibuja solo el esquema al lado. Aquí también están los circuitos de las prácticas como ejemplos, y puedes simularlos con una fuente de tensión.'),
-    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.simbar, el.gbox, el.props, el.status, h('div', { class: 'row' }, sideBtn, btn3)), help, el.main, el.bom);
+    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.simbar, el.gbox, el.props, el.status, h('div', { class: 'row' }, sideBtn, btn3)), help, el.main, el.how, el.bom);
   applySide(); applyOp();
 
   /* ---------- arranque ---------- */
