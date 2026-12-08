@@ -5537,6 +5537,11 @@ function viewTaller(exId) {
     if (msg) parts.push(h('span', { class: 'tl-msg' }, msg));
     if (A) {
       if (A.short) parts.push(h('span', { class: 'tl-bad' }, '⚠ ¡Cortocircuito! El +5 V y el GND están unidos: desconecta la pila antes de que se caliente algo.'));
+      C.wires.forEach(w => {
+        const r = A.find(nodeOf(w.a));
+        if (w.col === 'rojo' && r === A.rm) parts.push(h('span', { class: 'tl-info', title: 'Pulsa para seleccionarlo', onclick: () => { sel = { t: 'wire', id: w.id }; redraw(true); } }, '⚠ Un cable ROJO está unido al raíl − (GND). ¿Querías el raíl +? Los dos raíles están en filas contiguas y es fácil equivocarse.'));
+        if (w.col === 'negro' && r === A.rp) parts.push(h('span', { class: 'tl-info', title: 'Pulsa para seleccionarlo', onclick: () => { sel = { t: 'wire', id: w.id }; redraw(true); } }, '⚠ Un cable NEGRO está unido al raíl + (5 V). ¿Querías el raíl −?'));
+      });
       if (A.loose.length) parts.push(h('span', { class: 'tl-info' }, 'Patas sueltas (sin nada más en su tira): ' + A.loose.join(', ')));
     }
     if (sim.on) {
@@ -5545,6 +5550,8 @@ function viewTaller(exId) {
       else {
         parts.push(h('span', { class: 'tl-ok' }, '⚡ Fuente ' + fmtV(sim.V) + ' · consume ' + fmtI(sim.res.src)));
         sim.notes.slice(0, 14).forEach(n => parts.push(h('span', { class: n.l === 'bad' ? 'tl-bad' : n.l === 'warn' ? 'tl-info' : n.l === 'ok' ? 'tl-ok' : 'tl-dim', title: 'Pulsa para seleccionarlo', onclick: () => { sel = { t: 'part', id: n.id }; redraw(true); } }, (n.l === 'bad' ? '🔥 ' : n.l === 'warn' ? '⚠ ' : n.l === 'ok' ? '✓ ' : '· ') + n.t)));
+        const open = C.parts.filter(p => p.k === 'BTN' && !sim.pressed[p.id]);
+        if (open.length && !C.parts.some(p => ledBr(p))) parts.push(h('span', { class: 'tl-info' }, '👆 Hay pulsadores abiertos (' + open.map(p => p.name).join(', ') + '): pulsa sobre ellos en la protoboard o en el esquema para cerrarlos.'));
         if (sim.res.src > 0.5) parts.push(h('span', { class: 'tl-bad' }, '⚠ La fuente da más de 500 mA: el módulo del kit no aguanta tanto.'));
         if (C.parts.some(p => p.k === 'CAP')) parts.push(h('span', { class: 'tl-dim' }, 'Los condensadores se toman como cargados (no dejan pasar corriente): esta simulación no muestra la carga ni la descarga.'));
       }
