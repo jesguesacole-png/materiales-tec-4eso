@@ -472,6 +472,8 @@ select{max-width:100%}
 .tl-ctl{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center}
 .tl-gbox{padding:.4rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .tl-gcv{width:100%;height:210px;display:block;color:var(--ink)}
+
+.tl-kit{margin:.6rem 0;padding:.6rem .9rem;border-radius:10px;background:#fff7e6;border:1px solid #f0c36a;color:#5b3d00}.tl-kit ul{margin:.3rem 0 0 1.1rem;padding:0}
 </style>
 </head>
 <body>
@@ -2087,15 +2089,15 @@ const PRACTICAS = [
   {
     n: 3, title: 'Divisor de tensión', concept: 'V_out = V_in·R2/(R1+R2)',
     obj: 'Comprobar experimentalmente la fórmula del divisor de tensión.',
-    mat: 'protoboard, fuente 5 V, resistencias de 10 kΩ y 22 kΩ, multímetro.',
+    mat: 'protoboard, fuente 5 V, resistencias de 10 kΩ y 5,1 kΩ, multímetro.',
     blocks: [
       { t: 'status' },
       { t: 'figs', list: [{ img: 'c_div', cap: 'Figura 4. Divisor de tensión.', cls: 'w-s' }] },
       { t: 'html', html: '<h3>Cálculo previo</h3><p>Calcula con V<sub>in</sub> = 5 V y después mide.</p>' },
       { t: 'table', id: 'div', cols: ['R1 (kΩ)', 'R2 (kΩ)', 'V_out calculada = 5·R2/(R1+R2) (V)', 'V_out medida (V)', 'Error (%)'], rows: [
         ['10', '10', IN('num', { expect: r => 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])), tol: 0.02 }), IN(), AUTO(r => { const c = 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])); return pct(pn(r[3]), c); })],
-        ['10', '22', IN('num', { expect: r => 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])), tol: 0.02 }), IN(), AUTO(r => { const c = 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])); return pct(pn(r[3]), c); })],
-        ['22', '10', IN('num', { expect: r => 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])), tol: 0.02 }), IN(), AUTO(r => { const c = 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])); return pct(pn(r[3]), c); })]],
+        ['10', '5,1', IN('num', { expect: r => 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])), tol: 0.02 }), IN(), AUTO(r => { const c = 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])); return pct(pn(r[3]), c); })],
+        ['5,1', '10', IN('num', { expect: r => 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])), tol: 0.02 }), IN(), AUTO(r => { const c = 5 * pn(r[1]) / (pn(r[0]) + pn(r[1])); return pct(pn(r[3]), c); })]],
         note: 'Aparece ✔ o ✘ junto a tu cálculo previo. El error compara tu medida con el valor calculado por la fórmula.' },
       { t: 'steps', list: ['Monta el divisor con R1 = R2 = 10 kΩ y mide V<sub>out</sub> (entre el punto medio y masa).', 'Cambia a las otras combinaciones y anota.', 'Calcula el error entre lo calculado y lo medido.'] },
       { t: 'widget', id: 'divisor' },
@@ -2104,7 +2106,7 @@ const PRACTICAS = [
         { type: 'text', q: 'b) ¿Por qué un divisor sirve para medir una magnitud con un sensor?', rows: 3 }],
         { sol: '<p><strong>a)</strong> Aumenta: V<sub>out</sub> = V<sub>in</sub> · R2 / (R1 + R2).</p><p><strong>b)</strong> Si R2 es un sensor, al cambiar su resistencia cambia V<sub>out</sub>: así se convierte una magnitud física en una tensión.</p>' })
     ],
-    ref: '10k/10k → 2,5 V; 10k/22k → 3,44 V; 22k/10k → 1,56 V.'
+    ref: '10k/10k → 2,5 V; 10k/5,1k → 1,69 V; 5,1k/10k → 3,31 V.'
   },
   /* ---------- 4 ---------- */
   {
@@ -2325,7 +2327,7 @@ const PRACTICAS = [
   {
     n: 12, title: 'Función de mayoría: del problema al circuito', concept: 'Tabla → Karnaugh → circuito',
     obj: 'Recorrer todo el proceso de diseño digital: tabla de verdad → función → Karnaugh → circuito → montaje.',
-    mat: 'Sin montaje: es una práctica de diseño. Lo verificas con el simulador «Función de mayoría» del Laboratorio, porque la caja no trae integrados 74xx.',
+    mat: 'Sin montaje: es una práctica de diseño. Lo verificas con el simulador «Función de mayoría» del Laboratorio, porque la caja no trae integrados 74xx. También puedes probarlo en el Taller de circuitos con chips virtuales 7408 y 7432.',
     blocks: [
       { t: 'status' },
       { t: 'box', cls: 'key', title: 'Enunciado', html: 'Una incubadora tiene tres lámparas (A, B, C). Una alarma se activa cuando <strong>al menos dos están fundidas</strong> (lámpara fundida = 1). Diseña el circuito.' },
@@ -2902,7 +2904,7 @@ TF(1, 'La electrónica digital tolera pequeñas variaciones de la señal sin cam
 Q(2, 'Una resistencia de 220 Ω conectada a 9 V deja pasar…', '40,9 mA', ['2,4 A', '24,4 mA', '198 mA'], 'I = V / R = 9 / 220 = 0,0409 A = 40,9 mA.');
 Q(2, 'Una resistencia soporta 6 V y deja pasar 12 mA. Su valor es…', '500 Ω', ['72 Ω', '2 kΩ', '50 Ω'], 'R = V / I = 6 / 0,012 = 500 Ω.');
 Q(2, 'Si en la ley de Ohm pones la R en kΩ, la intensidad sale en…', 'mA', ['A', 'µA', 'W'], 'kΩ con V da mA; Ω con V da A.');
-Q(2, 'Divisor de tensión con V_in = 5 V, R1 = 10 kΩ y R2 = 22 kΩ. V_out =', '3,44 V', ['1,56 V', '2,5 V', '1,6 V'], 'V_out = 5 · 22 / (10 + 22) = 3,44 V.');
+Q(2, 'Divisor de tensión con V_in = 5 V, R1 = 10 kΩ y R2 = 5,1 kΩ. V_out =', '1,69 V', ['3,31 V', '2,5 V', '3,4 V'], 'V_out = 5 · 5,1 / (10 + 5,1) = 1,69 V.');
 Q(2, 'En un divisor de tensión con R1 = R2, la tensión de salida es…', 'la mitad de la de entrada', ['igual a la de entrada', 'el doble de la de entrada', 'cero'], 'V_out = V_in · R / (2R) = V_in / 2.');
 Q(2, 'En un divisor de tensión, si R2 aumenta (manteniendo R1), V_out…', 'aumenta', ['disminuye', 'no cambia', 'se invierte'], 'V_out = V_in · R2 / (R1 + R2) crece cuando crece R2.');
 Q(2, 'Marrón – Negro – Naranja es una resistencia de…', '10 kΩ', ['1 kΩ', '100 Ω', '103 Ω'], '1, 0, ×1000 = 10 000 Ω.');
@@ -4487,7 +4489,7 @@ function viewCaja() {
     ['Optoacoplador 4N35', '1', '15'],
     ['Diodos 1N4007 · 74HC595', '5 · 1', 'no se usan']
   ].map(r => '<tr><td>' + r.join('</td><td>') + '</td></tr>').join('') + '</tbody></table></div>'));
-  root.append(card('🛒 Lo que NO viene en la caja', '<ul><li><strong>Adaptador de 9 V</strong> (5,5 × 2,1 mm, centro positivo) y <strong>multímetro</strong>: imprescindibles.</li><li>Destornillador pequeño para el potenciómetro de precisión.</li><li>Relé, motor y puertas lógicas 74xx: <strong>no hay</strong>. Las prácticas están hechas sin ellos (el relé es opcional y se estudia en teoría).</li></ul>', 'box warn'));
+  root.append(card('🛒 Lo que NO viene en la caja', '<ul><li><strong>Adaptador de 9 V</strong> (5,5 × 2,1 mm, centro positivo) y <strong>multímetro</strong>: imprescindibles.</li><li>Destornillador pequeño para el potenciómetro de precisión.</li><li>Relé, motor y puertas lógicas 74xx: <strong>no hay</strong>. Las prácticas están hechas sin ellos (el relé es opcional y se estudia en teoría). En el <a href="#/taller">Taller de circuitos</a> sí puedes simular chips 74xx, pero son virtuales.</li></ul>', 'box warn'));
   root.append(card('🔎 Transistor PN2222: encuentra el emisor', '<p>Según el fabricante, el orden de las patas cambia (E-B-C o C-B-E). Si te equivocas, no funciona (y no se estropea). Haz esta prueba <strong>una vez</strong>:</p><ol><li>+5 V → LED + 330 Ω → una pata (X). 100 kΩ desde +5 V a otra pata (Y). La tercera (Z) a masa.</li><li>Si el LED luce, Z es el <strong>emisor</strong>, Y la base y X el colector.</li><li>Si no luce, prueba otro orden (hay 6): el que enciende el LED <strong>más fuerte</strong> es el bueno.</li><li>Marca el emisor con un punto de rotulador. Sirve para todos los de la caja del mismo modelo.</li></ol>', 'box key'));
   root.append(card('🎨 Código de colores', '<div class="tw"><table><thead><tr><th>Valor</th><th>Colores</th></tr></thead><tbody>' + [['100 Ω', 'marrón · negro · marrón'], ['220 Ω', 'rojo · rojo · marrón'], ['330 Ω', 'naranja · naranja · marrón'], ['1 kΩ', 'marrón · negro · rojo'], ['5,1 kΩ', 'verde · marrón · rojo'], ['10 kΩ', 'marrón · negro · naranja'], ['100 kΩ', 'marrón · negro · amarillo']].map(r => '<tr><td>' + r.join('</td><td>') + '</td></tr>').join('') + '</tbody></table></div><p class="small muted">Si dudas, mídela con el multímetro en Ω, con la resistencia fuera del circuito.</p>'));
   root.append(h('p', null, h('a', { class: 'btn', href: '#/practicas' }, 'Ir al cuaderno de prácticas')));
@@ -4498,7 +4500,7 @@ function viewCaja() {
 const TALLER_EJ = [
 {
 "id": "led",
-"title": "F2 · LED con resistencia",
+"title": "Práctica 2 · LED con resistencia",
 "desc": "El circuito más sencillo: pila, resistencia y LED.",
 "parts": [
 {
@@ -4559,7 +4561,7 @@ const TALLER_EJ = [
 },
 {
 "id": "divisor",
-"title": "F3 · Divisor de tensión",
+"title": "Práctica 3 · Divisor de tensión",
 "desc": "Dos resistencias en serie reparten los 5 V.",
 "parts": [
 {
@@ -4620,7 +4622,7 @@ const TALLER_EJ = [
 },
 {
 "id": "potenciometro",
-"title": "F3 · Divisor con potenciómetro",
+"title": "Práctica 3 · Divisor con potenciómetro",
 "desc": "La resistencia de abajo se puede girar.",
 "parts": [
 {
@@ -4670,7 +4672,7 @@ const TALLER_EJ = [
 },
 {
 "id": "ldr",
-"title": "F4 · Sensor de luz (LDR)",
+"title": "Práctica 4 · Sensor de luz (LDR)",
 "desc": "El LDR cambia su resistencia con la luz.",
 "parts": [
 {
@@ -4730,7 +4732,7 @@ const TALLER_EJ = [
 },
 {
 "id": "rc",
-"title": "F5 · Carga de un condensador (RC)",
+"title": "Práctica 5 · Carga de un condensador (RC)",
 "desc": "El condensador se carga a través de una resistencia.",
 "parts": [
 {
@@ -4791,7 +4793,7 @@ const TALLER_EJ = [
 },
 {
 "id": "transistor",
-"title": "F6 · Transistor como interruptor",
+"title": "Práctica 6 · Transistor como interruptor",
 "desc": "Una corriente pequeña en la base gobierna una grande.",
 "parts": [
 {
@@ -4929,7 +4931,7 @@ const TALLER_EJ = [
 },
 {
 "id": "timbre",
-"title": "F7 · Timbre",
+"title": "Práctica 7 · Timbre",
 "desc": "Pulsador, transistor y zumbador.",
 "parts": [
 {
@@ -5052,7 +5054,7 @@ const TALLER_EJ = [
 },
 {
 "id": "darlington",
-"title": "F7 · Sensor táctil (Darlington)",
+"title": "Práctica 7 · Sensor táctil (Darlington)",
 "desc": "Dos transistores encadenados amplifican la corriente del dedo.",
 "parts": [
 {
@@ -5230,7 +5232,7 @@ const TALLER_EJ = [
 },
 {
 "id": "oscuridad",
-"title": "F8 · Detector de oscuridad",
+"title": "Práctica 8 · Detector de oscuridad",
 "desc": "LDR + transistor: el LED se enciende de noche.",
 "parts": [
 {
@@ -5382,7 +5384,7 @@ const TALLER_EJ = [
 },
 {
 "id": "ntc",
-"title": "F9 · Termostato con NTC",
+"title": "Práctica 9 · Termostato con NTC",
 "desc": "El termistor controla el transistor según la temperatura.",
 "parts": [
 {
@@ -5550,7 +5552,7 @@ const TALLER_EJ = [
 },
 {
 "id": "escalera",
-"title": "F10 · Luz de escalera",
+"title": "Práctica 14 · Luz de escalera",
 "desc": "Pulsa y la luz se apaga sola al rato.",
 "parts": [
 {
@@ -5729,7 +5731,7 @@ const TALLER_EJ = [
 },
 {
 "id": "opto",
-"title": "F11 · Optoacoplador 4N35",
+"title": "Práctica 15 · Optoacoplador 4N35",
 "desc": "Dos circuitos unidos solo por luz.",
 "parts": [
 {
@@ -5890,7 +5892,7 @@ const TALLER_EJ = [
 },
 {
 "id": "not",
-"title": "Puerta NOT con transistor",
+"title": "Práctica 11 · Puerta NOT con transistor",
 "desc": "La salida es lo contrario de la entrada.",
 "parts": [
 {
@@ -6002,7 +6004,7 @@ const TALLER_EJ = [
 },
 {
 "id": "nand",
-"title": "Puerta NAND con transistores",
+"title": "Práctica 11 · Puerta NAND con transistores",
 "desc": "Dos transistores en serie.",
 "parts": [
 {
@@ -6853,7 +6855,7 @@ const TALLER_EJ = [
 },
 {
 "id": "puerta-and",
-"title": "Puerta AND con el chip 7408",
+"title": "Puertas con chips (no vienen en la caja) · AND 7408",
 "desc": "Dos pulsadores (A y B) y un LED. El LED solo se enciende si pulsas A Y B. Cambia el chip a 7432 (OR), 7400 (NAND) o 7486 (XOR) en las propiedades y comprueba su tabla de verdad.",
 "parts": [
 {
@@ -7129,7 +7131,7 @@ const TALLER_EJ = [
 },
 {
 "id": "puerta-not",
-"title": "Inversor NOT con el chip 7404",
+"title": "Puertas con chips (no vienen en la caja) · NOT 7404",
 "desc": "Sin pulsar entra un 0 y el LED está encendido (sale un 1); al pulsar entra un 1 y el LED se apaga.",
 "parts": [
 {
@@ -7335,7 +7337,7 @@ const TALLER_EJ = [
 },
 {
 "id": "nand-and",
-"title": "AND construida con dos NAND (7400)",
+"title": "Puertas con chips (no vienen en la caja) · AND con dos NAND",
 "desc": "La NAND es una puerta universal: una segunda NAND con las entradas unidas hace de NOT y convierte la NAND en AND.",
 "parts": [
 {
@@ -7633,7 +7635,7 @@ const TALLER_EJ = [
 },
 {
 "id": "semisumador",
-"title": "Semisumador: XOR + AND (7486 y 7408)",
+"title": "Puertas con chips (no vienen en la caja) · Semisumador",
 "desc": "Suma dos bits A y B. LED rojo = suma (XOR), LED verde = llevada (AND). Con A=B=1 salen suma 0 y llevada 1: 1+1 = 10 en binario.",
 "parts": [
 {
@@ -8058,7 +8060,7 @@ const TALLER_EJ = [
 },
 {
 "id": "mayoria",
-"title": "Función mayoría: 3 AND + 2 OR (práctica 12)",
+"title": "Práctica 12 · Función mayoría: 3 AND + 2 OR (chips, no vienen en la caja)",
 "desc": "F = A·B + A·C + B·C: el LED se enciende cuando hay al menos dos pulsadores apretados. Tres puertas AND (7408) y dos OR (7432).",
 "parts": [
 {
@@ -8567,7 +8569,7 @@ const TALLER_EJ = [
 },
 {
 "id": "latch",
-"title": "Memoria de 1 bit: biestable SR con NAND",
+"title": "Puertas con chips (no vienen en la caja) · Memoria de 1 bit",
 "desc": "Dos NAND cruzadas. Pulsar S (reposo = 1, pulsado = 0) enciende el LED rojo (Q=1) y se queda así al soltar; pulsar R lo borra (Q=0, se enciende el verde).",
 "parts": [
 {
@@ -8899,6 +8901,249 @@ const TALLER_EJ = [
 "b": [
 36,
 "B-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "and-interruptores",
+"title": "Práctica 10 · AND con dos pulsadores en serie",
+"desc": "Los dos pulsadores uno detrás de otro: el LED solo se enciende si pulsas A Y B a la vez.",
+"parts": [
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+6,
+"e"
+],
+[
+6,
+"f"
+],
+[
+4,
+"e"
+],
+[
+4,
+"f"
+]
+]
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+12,
+"e"
+],
+[
+12,
+"f"
+],
+[
+10,
+"e"
+],
+[
+10,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+12,
+"b"
+],
+[
+16,
+"b"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+16,
+"c"
+],
+[
+17,
+"c"
+]
+],
+"color": "rojo"
+}
+],
+"wires": [
+{
+"a": [
+4,
+"a"
+],
+"b": [
+4,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+10,
+"a"
+],
+"col": "amarillo"
+},
+{
+"a": [
+17,
+"a"
+],
+"b": [
+17,
+"-"
+],
+"col": "negro"
+}
+]
+},
+{
+"id": "or-interruptores",
+"title": "Práctica 10 · OR con dos pulsadores en paralelo",
+"desc": "Los dos pulsadores en paralelo: el LED se enciende si pulsas A O B (o los dos).",
+"parts": [
+{
+"k": "BTN",
+"name": "SW1",
+"pins": [
+[
+6,
+"e"
+],
+[
+6,
+"f"
+],
+[
+4,
+"e"
+],
+[
+4,
+"f"
+]
+]
+},
+{
+"k": "BTN",
+"name": "SW2",
+"pins": [
+[
+12,
+"e"
+],
+[
+12,
+"f"
+],
+[
+10,
+"e"
+],
+[
+10,
+"f"
+]
+]
+},
+{
+"k": "R",
+"name": "R1",
+"pins": [
+[
+12,
+"b"
+],
+[
+16,
+"b"
+]
+],
+"val": 330
+},
+{
+"k": "LED",
+"name": "LED1",
+"pins": [
+[
+16,
+"c"
+],
+[
+17,
+"c"
+]
+],
+"color": "rojo"
+}
+],
+"wires": [
+{
+"a": [
+4,
+"a"
+],
+"b": [
+4,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+10,
+"b"
+],
+"b": [
+10,
+"+"
+],
+"col": "rojo"
+},
+{
+"a": [
+6,
+"a"
+],
+"b": [
+12,
+"a"
+],
+"col": "amarillo"
+},
+{
+"a": [
+17,
+"a"
+],
+"b": [
+17,
+"-"
 ],
 "col": "negro"
 }
@@ -9463,12 +9708,31 @@ function viewTaller(exId) {
     return { sum, det, cab, pads: C.parts.filter(p => p.k === 'PAD').length };
   }
   const pinLbl = (k, nm) => (k === 'NPN' ? { E: 'E · Emisor', B: 'B · Base', C: 'C · Colector' }[nm] : k === 'LED' || k === 'DIODE' ? { A: 'A · Ánodo (+)', K: 'K · Cátodo (−)' }[nm] : k === 'CAP' || k === 'BUZ' ? { '+': '+ Positivo', '-': '− Negativo' }[nm] : k === 'POT' ? ({ '1': 'Extremo 1', W: 'W · Cursor', '2': 'Extremo 2' })[nm] : k === 'IC' ? nm : k === 'OPTO' ? ({ '1': '1 · Ánodo LED', '2': '2 · Cátodo LED', '3': '3 · NC', '4': '4 · Emisor', '5': '5 · Colector', '6': '6 · Base' })[nm] : (k === 'R' || k === 'LDR' || k === 'NTC') ? 'Pata ' + nm : 'Patas ' + nm) || nm;
+  /* ¿se puede montar con lo que trae la caja ELEGOO? */
+  const KIT_R = [100, 220, 330, 1000, 5100, 10000, 100000];
+  const KIT_MAX = { NPN: [5, 'transistores PN2222'], LDR: [2, 'LDR'], NTC: [1, 'termistor NTC'], POT: [1, 'potenciómetro'], BTN: [10, 'pulsadores'], BUZ: [1, 'zumbador activo'], OPTO: [1, 'optoacoplador 4N35'], DIODE: [5, 'diodos 1N4007'] };
+  function kitCheck() {
+    const L = [], real = C.parts.filter(p => p.k !== 'PAD');
+    const ics = real.filter(p => p.k === 'IC');
+    if (ics.length) L.push(`${ics.map(p => p.name).join(', ')}: los chips 74xx NO vienen en la caja ELEGOO. Aquí son virtuales; para montarlo de verdad en clase hazlo con transistores (práctica 11).`);
+    Object.entries(KIT_MAX).forEach(([k, [mx, nom]]) => { const n = real.filter(p => p.k === k).length; if (n > mx) L.push(`Usas ${n} ${nom} y la caja trae ${mx}.`); });
+    const bad = real.filter(p => p.k === 'R' && !KIT_R.includes(+p.val));
+    if (bad.length) L.push(`${bad.map(p => p.name + ' (' + fmtOhm(p.val) + ')').join(', ')}: ese valor no viene en la caja (hay 100 Ω, 220 Ω, 330 Ω, 1 kΩ, 5,1 kΩ, 10 kΩ y 100 kΩ). Cámbialo por uno de ellos o combina dos en serie o en paralelo.`);
+    const cap = real.filter(p => p.k === 'CAP' && ![10, 100].includes(+p.val));
+    if (cap.length) L.push(`${cap.map(p => p.name + ' (' + fmtCap(p.val) + ')').join(', ')}: la caja solo trae condensadores de 10 µF y 100 µF.`);
+    const cnt = {}; real.filter(p => p.k === 'R' && KIT_R.includes(+p.val)).forEach(p => { cnt[p.val] = (cnt[p.val] || 0) + 1; });
+    Object.entries(cnt).forEach(([v, n]) => { if (n > 10) L.push(`Usas ${n} resistencias de ${fmtOhm(v)} y la caja trae 10 de cada.`); });
+    const lc = {}; real.filter(p => p.k === 'LED').forEach(p => { lc[p.color || 'rojo'] = (lc[p.color || 'rojo'] || 0) + 1; });
+    Object.entries(lc).forEach(([c, n]) => { if (n > 10) L.push(`Usas ${n} LED ${c} y la caja trae 10 de cada color.`); });
+    return L;
+  }
   function bomText(d) {
     const L = ['LISTA DE MATERIALES — ' + C.name, '', 'Piezas:'];
     d.sum.forEach(g => L.push(`  ${g.list.length} × ${KIND[g.k].n}: ${g.ch}  (${g.list.map(p => p.name).join(', ')})`));
     L.push('', 'Patas de cada componente:');
     d.det.forEach(x => L.push(`  ${x.p.name} (${KIND[x.p.k].n}): ` + x.pins.map(q => `${pinLbl(x.p.k, q.nm)} → ${q.holes}`).join(' · ')));
     const nc = Object.values(d.cab).reduce((a, b) => a + b, 0);
+    const kc = kitCheck(); L.push('', kc.length ? 'AVISOS SOBRE LA CAJA:' : 'Todo sale de la caja ELEGOO.'); kc.forEach(t => L.push('  ! ' + t));
     L.push('', `Cables: ${nc}` + (nc ? ' (' + Object.entries(d.cab).map(([c, n]) => n + ' ' + c).join(', ') + ')' : ''), 'Protoboard de 830 puntos y fuente de 5 V (módulo del kit).');
     return L.join('\n');
   }
@@ -9483,7 +9747,8 @@ function viewTaller(exId) {
       h('tbody', null, d.det.map(x => h('tr', null, h('td', null, h('strong', null, x.p.name)), h('td', null, KIND[x.p.k].n + (['R', 'CAP', 'LED', 'POT', 'NTC'].includes(x.p.k) ? ' · ' + valLabel(x.p) : '')),
         h('td', null, x.pins.map(q => h('div', null, h('strong', null, pinLbl(x.p.k, q.nm)), ' → ', h('code', null, q.holes), q.info ? h('span', { class: 'tl-dim' }, ' — ' + q.info) : null)))))));
     const nc = Object.values(d.cab).reduce((a, c) => a + c, 0);
-    b.append(h('h3', null, 'Piezas necesarias'), tab1, h('p', { class: 'tl-dim' }, 'Además: 1 protoboard de 830 puntos, la fuente de 5 V del kit' + (nc ? ' y ' + nc + ' cables (' + Object.entries(d.cab).map(([c, n]) => n + ' ' + c).join(', ') + ')' : '') + (d.pads ? ' · ' + d.pads + ' etiqueta(s) de nombre de red (no son piezas)' : '') + '.'), h('h3', null, 'Identificación de patas'), tab2);
+    const kc = kitCheck();
+    b.append(h('h3', null, 'Piezas necesarias'), tab1, kc.length ? h('div', { class: 'tl-kit warn' }, h('strong', null, '⚠ No todo sale de la caja ELEGOO'), h('ul', null, kc.map(t => h('li', null, t)))) : h('p', { class: 'tl-ok' }, '✔ Todo lo que usas viene en la caja ELEGOO.'), h('p', { class: 'tl-dim' }, 'Además: 1 protoboard de 830 puntos, la fuente de 5 V del kit' + (nc ? ' y ' + nc + ' cables (' + Object.entries(d.cab).map(([c, n]) => n + ' ' + c).join(', ') + ')' : '') + (d.pads ? ' · ' + d.pads + ' etiqueta(s) de nombre de red (no son piezas)' : '') + '.'), h('h3', null, 'Identificación de patas'), tab2);
   }
 
   /* ---------- sitios ocupados ---------- */
@@ -10396,7 +10661,7 @@ function viewTaller(exId) {
     if (p.k === 'IC') {
       box.append(mk('Chip', h('select', { 'aria-label': 'Modelo de chip', onchange: e => { pushUndo(); p.val = e.target.value; redraw(); } }, Object.keys(CHIPS).map(c => h('option', { value: c, selected: c === p.val }, c + ' · ' + CHIPS[c].n)))));
       box.append(mk('Familia', h('select', { 'aria-label': 'Familia lógica', onchange: e => { pushUndo(); p.fam = e.target.value; redraw(); } }, h('option', { value: 'HC', selected: famOf(p) === 'HC' }, '74HC (CMOS)'), h('option', { value: 'LS', selected: famOf(p) === 'LS' }, '74LS (TTL)'))));
-      box.append(h('span', { class: 'tl-dim' }, 'Ponlo a caballo del canal central. VCC (pata 14) al +5 V y GND (pata 7) al −. ' + (famOf(p) === 'LS' ? 'TTL: una entrada al aire vale 1; para ponerla a 0 hace falta una resistencia menor de unos 470 Ω a GND (con 10 kΩ NO baja).' : 'CMOS: nunca dejes una entrada al aire; con una resistencia de 10 kΩ a GND vale 0.')));
+      box.append(h('span', { class: 'tl-dim' }, '⚠ Este chip NO viene en la caja ELEGOO (es virtual). Ponlo a caballo del canal central. VCC (pata 14) al +5 V y GND (pata 7) al −. ' + (famOf(p) === 'LS' ? 'TTL: una entrada al aire vale 1; para ponerla a 0 hace falta una resistencia menor de unos 470 Ω a GND (con 10 kΩ NO baja).' : 'CMOS: nunca dejes una entrada al aire; con una resistencia de 10 kΩ a GND vale 0.')));
       const r = simOn() && sim.res.parts[p.id];
       if (r && r.pw && r.gates) {
         const tb = h('table', { class: 'tl-bomt' }, h('thead', null, h('tr', null, h('th', null, 'Puerta'), h('th', null, 'Entradas'), h('th', null, 'Salida'))),
@@ -10929,7 +11194,7 @@ function viewTaller(exId) {
   return root;
 }
 
-const TALLER_DE = { 2: ['led'], 3: ['divisor', 'potenciometro'], 4: ['ldr'], 5: ['rc'], 6: ['transistor'], 7: ['timbre', 'darlington'], 8: ['oscuridad'], 9: ['ntc'], 11: ['not', 'nand'], 14: ['escalera'], 15: ['opto'], 16: ['estrella'], 17: ['estrella-ciclica'] };
+const TALLER_DE = { 2: ['led'], 3: ['divisor', 'potenciometro'], 4: ['ldr'], 5: ['rc'], 6: ['transistor'], 7: ['timbre', 'darlington'], 8: ['oscuridad'], 9: ['ntc'], 10: ['and-interruptores', 'or-interruptores'], 11: ['not', 'nand'], 12: ['mayoria'], 14: ['escalera'], 15: ['opto'], 16: ['estrella'], 17: ['estrella-ciclica'] };
 const NAV = [
   ['inicio', 'Inicio', []], ['ruta', 'Ruta guiada', []], ['apuntes', 'Apuntes', []], ['practicas', 'Prácticas', []], ['taller', 'Taller', []], ['caja', 'Mi caja', []], ['lab', 'Laboratorio', []],
   ['repaso', 'Repaso', ['flash', 'test', 'entrenador', 'simulacro', 'banco', 'checklist', 'glosario']], ['progreso', 'Mi progreso', []]
