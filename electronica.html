@@ -468,6 +468,10 @@ select{max-width:100%}
 .tl-bomt th{background:var(--bg)}.tl-bomt td.cant{text-align:center;font-weight:800}
 .tl-bomb h3{margin:.6rem 0 .2rem;font-size:1rem}
 @media print{body.tl-print-bom .tl > *:not(.tl-bom):not(h1){display:none!important}body.tl-print-bom .tl-bom{border:0}body.tl-print-bom .tl-bom .tl-bar{display:none}body.tl-print-bom header,body.tl-print-bom nav,body.tl-print-bom footer{display:none!important}}
+
+.tl-ctl{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center}
+.tl-gbox{padding:.4rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tl-gcv{width:100%;height:210px;display:block;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -4653,9 +4657,9 @@ function viewTaller(exId) {
 
   /* ---------- simulación en corriente continua (se calcula en el navegador) ---------- */
   const LEDVF = { rojo: 1.9, amarillo: 2.0, verde: 2.1, azul: 3.0, blanco: 3.0, naranja: 2.0 };
-  const sim = { on: false, V: 5, light: 0.7, temp: 25, sound: false, volts: true, pressed: {}, res: null, notes: [], bad: {} };
-  try { const o = JSON.parse(localStorage.getItem(KEY + ':sim')); if (o) { if (o.V > 0 && o.V <= 24) sim.V = +o.V; sim.on = !!o.on; if (o.light >= 0 && o.light <= 1) sim.light = +o.light; if (o.temp >= -10 && o.temp <= 120) sim.temp = +o.temp; sim.sound = !!o.sound; sim.volts = o.volts !== false; } } catch (e) { /* ignorar */ }
-  const saveSim = () => { try { localStorage.setItem(KEY + ':sim', JSON.stringify({ V: sim.V, on: sim.on, light: sim.light, temp: sim.temp, sound: sim.sound, volts: sim.volts })); } catch (e) { /* ignorar */ } };
+  const sim = { on: false, V: 5, light: 0.7, temp: 25, sound: false, volts: true, pressed: {}, res: null, notes: [], bad: {}, timeOn: true, run: true, speed: 1, win: 10, t: 0, cv: {}, est: {}, hist: [], dt: 0.002 };
+  try { const o = JSON.parse(localStorage.getItem(KEY + ':sim')); if (o) { if (o.V > 0 && o.V <= 24) sim.V = +o.V; sim.on = !!o.on; if (o.light >= 0 && o.light <= 1) sim.light = +o.light; if (o.temp >= -10 && o.temp <= 120) sim.temp = +o.temp; sim.sound = !!o.sound; sim.volts = o.volts !== false; sim.timeOn = o.timeOn !== false; if ([0.1, 0.5, 1, 2, 5, 10].includes(+o.speed)) sim.speed = +o.speed; if ([2, 5, 10, 30, 60].includes(+o.win)) sim.win = +o.win; } } catch (e) { /* ignorar */ }
+  const saveSim = () => { try { localStorage.setItem(KEY + ':sim', JSON.stringify({ V: sim.V, on: sim.on, light: sim.light, temp: sim.temp, sound: sim.sound, volts: sim.volts, timeOn: sim.timeOn, speed: sim.speed, win: sim.win })); } catch (e) { /* ignorar */ } };
   const fmtN = (x, d = 1) => { const k = Math.pow(10, d); return String(Math.round(x * k) / k + 0).replace('.', ','); };
   const fmtV = v => fmtN(Math.abs(v) < 0.005 ? 0 : v, 1) + ' V';
   const fmtI = i => { const m = Math.abs(i) * 1000; return fmtN(m, m >= 100 ? 0 : m >= 10 ? 1 : 2) + ' mA'; };
@@ -4682,7 +4686,8 @@ function viewTaller(exId) {
     for (let i = N - 1; i >= 0; i--) { let t = b[i]; for (let c = i + 1; c < N; c++) t -= M[i][c] * out[c]; out[i] = Math.abs(M[i][i]) < 1e-18 ? 0 : t / M[i][i]; }
     return out;
   }
-  function solveSim(a) {
+  function solveSim(a, o) {
+    o = o || {};
     const V = sim.V;
     if (a.short) return { short: true, parts: {}, volt: () => 0, src: 0 };
     const roots = new Set(); a.netT.forEach((_, r) => roots.add(r));
@@ -4698,10 +4703,12 @@ function viewTaller(exId) {
         case 'LED': E.push({ ty: 'd', p, a: TT(p, 'A'), b: TT(p, 'K'), vf: LEDVF[p.color] || 1.9, g: 1 / 15, on: false }); break;
         case 'DIODE': E.push({ ty: 'd', p, a: TT(p, 'A'), b: TT(p, 'K'), vf: 0.7, g: 1, on: false }); break;
         case 'BUZ': E.push({ ty: 'd', p, a: TT(p, '+'), b: TT(p, '-'), vf: 0, g: 1 / 150, on: false }); break;
-        case 'NPN': E.push({ ty: 'q', p, c: TT(p, 'C'), e: TT(p, 'E'), a: TT(p, 'B'), k: TT(p, 'E'), vf: 0.7, g: 0.1, beta: 150, s: 0 }); break;
+        case 'NPN': { let hs = 0; for (const ch of p.name + p.id) hs = (hs * 31 + ch.charCodeAt(0)) % 997; E.push({ ty: 'q', p, c: TT(p, 'C'), e: TT(p, 'E'), a: TT(p, 'B'), k: TT(p, 'E'), vf: 0.7, g: 0.1, beta: o.dt ? 150 * (0.97 + 0.06 * hs / 997) : 150, s: 0 }); break; }
+        case 'CAP': if (o.dt) E.push({ ty: 'c', p, a: TT(p, '+'), b: TT(p, '-'), g: Math.max(0.001, +p.val || 1) * 1e-6 / o.dt, vold: sim.cv[p.id] || 0 }); break;
         case 'OPTO': E.push({ ty: 'q', p, c: TT(p, '5'), e: TT(p, '4'), a: TT(p, '1'), k: TT(p, '2'), vf: 1.2, g: 0.1, beta: 1, s: 0 }); break;
       }
     });
+    if (o.dt) E.forEach(e => { const st = sim.est[e.p.id]; if (st) { if (e.ty === 'd') e.on = !!st.on; else if (e.ty === 'q') e.s = st.s || 0; } });
     let x = new Array(n).fill(0);
     const vn = r => (ix.has(r) ? x[ix.get(r)] : fix(r));
     const GS = 1 / 3, VS = 0.15;
@@ -4714,6 +4721,7 @@ function viewTaller(exId) {
       const SRC = (p, q, I) => { addI(p, -I); addI(q, I); };
       E.forEach(e => {
         if (e.ty === 'g') G(e.a, e.b, e.g);
+        else if (e.ty === 'c') { G(e.a, e.b, e.g); SRC(e.a, e.b, -e.g * e.vold); }
         else if (e.ty === 'd') { if (e.on) { G(e.a, e.b, e.g); SRC(e.a, e.b, -e.g * e.vf); } }
         else if (e.s > 0) {
           G(e.a, e.k, e.g); SRC(e.a, e.k, -e.g * e.vf);
@@ -4749,9 +4757,14 @@ function viewTaller(exId) {
     E.forEach(e => {
       const r = res[e.p.id];
       if (e.ty === 'g') { const v = vn(e.a) - vn(e.b), i = e.g * v; br(e.a, e.b, i); if (e.p.k === 'POT') { r['i' + e.part] = i; r['v' + e.part] = v; r.i = Math.max(r.i, Math.abs(i)); } else { r.i = i; r.v = v; } }
+      else if (e.ty === 'c') { const v = vn(e.a) - vn(e.b), i = e.g * (v - e.vold); br(e.a, e.b, i); r.i = i; r.v = v; r.vc = v; }
       else if (e.ty === 'd') { const v = vn(e.a) - vn(e.b), i = e.on ? e.g * (v - e.vf) : 0; br(e.a, e.b, i); r.i = i; r.v = v; r.on = e.on; r.vf = e.vf; }
       else { const vbe = vn(e.a) - vn(e.k), vce = vn(e.c) - vn(e.e), ib = e.s > 0 ? e.g * (vbe - e.vf) : 0, ic = e.s === 1 ? e.beta * ib : e.s === 2 ? (vce - VS) * GS : 0; br(e.a, e.k, ib); br(e.c, e.e, ic); Object.assign(r, { ib, ic, i: ic, v: vce, vbe, vce, s: e.s }); }
     });
+    if (o.dt && o.commit) {
+      E.forEach(e => { if (e.ty === 'c') sim.cv[e.p.id] = vn(e.a) - vn(e.b); else if (e.ty === 'd') sim.est[e.p.id] = { on: e.on }; else if (e.ty === 'q') sim.est[e.p.id] = { s: e.s }; });
+      sim.t += o.dt;
+    }
     return { parts: res, volt: vn, src, its, V };
   }
   const NOMBRE_LED = { rojo: 'rojo', amarillo: 'amarillo', verde: 'verde', azul: 'azul', blanco: 'blanco', naranja: 'naranja' };
@@ -4781,6 +4794,9 @@ function viewTaller(exId) {
       } else if (p.k === 'BUZ') {
         if (r.i > 0.003) out.push({ l: 'ok', t: `${nm} suena · ${fmtI(r.i)}`, id: p.id });
         else out.push({ l: 'info', t: `${nm} en silencio (no pasa corriente o está al revés: el + va hacia la fuente).`, id: p.id });
+      } else if (p.k === 'CAP' && timeMode()) {
+        if (r.v < -0.6) { out.push({ l: 'bad', t: `${nm}: tiene ${fmtV(r.v)}: está al REVÉS (el + debe ir al lado positivo). Se calentaría y podría reventar.`, id: p.id }); bad[p.id] = 1; }
+        else { const pc = Math.round(clamp(r.v / Math.max(0.1, sim.V), 0, 1) * 100); out.push({ l: 'info', t: `${nm}: ${fmtV(r.v)} (${pc} % de la fuente)${Math.abs(r.i) > 5e-4 ? (r.i > 0 ? ' · cargándose ' : ' · descargándose ') + fmtI(Math.abs(r.i)) : ' · sin corriente'}`, id: p.id }); }
       } else if (p.k === 'DIODE' && r.i > 1) { out.push({ l: 'bad', t: `${nm}: ${fmtN(r.i, 1)} A, demasiado para un 1N4007 de este kit.`, id: p.id }); bad[p.id] = 1; }
       else if (p.k === 'OPTO') {
         if (r.s > 0) out.push({ l: 'ok', t: `${nm}: el LED interno ilumina y el fototransistor conduce · ${fmtI(r.ic)}`, id: p.id });
@@ -4789,6 +4805,58 @@ function viewTaller(exId) {
     });
     return { out, bad };
   }
+
+  const GCOL = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#be185d', '#475569'];
+  function sigList() {
+    const L = [];
+    C.parts.forEach(p => { if (p.k === 'CAP') L.push({ key: 'c' + p.id, lab: p.name + ' (V)', ax: 0 }); });
+    C.parts.forEach(p => { if (p.k === 'LED') L.push({ key: 'l' + p.id, lab: p.name + ' (mA)', ax: 1 }); });
+    if (sel && sel.t === 'part') { const p = C.parts.find(q => q.id === sel.id); if (p && !['CAP', 'LED', 'PAD'].includes(p.k)) L.push({ key: 'sv' + p.id, lab: p.name + ' tensión (V)', ax: 0 }, { key: 'si' + p.id, lab: p.name + ' corriente (mA)', ax: 1 }); }
+    return L.map((q, i) => ({ ...q, col: GCOL[i % GCOL.length] }));
+  }
+  const niceMax = v => { if (!(v > 0)) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(x => f <= x + 1e-9) || 10) * e; };
+  function drawGraph() {
+    const cv = el.gcv; if (!cv || !el.gbox || el.gbox.classList.contains('hide')) return;
+    const w = cv.clientWidth, hh = cv.clientHeight, r = window.devicePixelRatio || 1;
+    if (!w || !hh) return;
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(hh * r)) { cv.width = Math.round(w * r); cv.height = Math.round(hh * r); }
+    const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, hh);
+    const ink = getComputedStyle(cv).color, L = 48, Rm = 52, T0 = 36, B = 22, pw = w - L - Rm, ph = hh - T0 - B;
+    const t1 = Math.max(sim.t, sim.win), t0 = t1 - sim.win, sg = sigList();
+    const rows = sim.hist.filter(q => q.t >= t0 - sim.win * 0.05);
+    const mx = [Math.max(sim.V * 1.1, 0.5), 1];
+    sg.forEach(q => rows.forEach(rw => { const v = rw.v[q.key]; if (v != null) mx[q.ax] = Math.max(mx[q.ax], q.ax ? v : Math.max(v, 0)); }));
+    const top = [niceMax(mx[0]), niceMax(mx[1])];
+    const lo = [0, 0];
+    sg.forEach(q => rows.forEach(rw => { const v = rw.v[q.key]; if (v != null && v < lo[q.ax]) lo[q.ax] = v; }));
+    const lowY = lo.map((v, i) => (v < 0 ? -niceMax(-v) : 0));
+    const X = t => L + (t - t0) / sim.win * pw, Y = (v, ax) => T0 + ph - (v - lowY[ax]) / (top[ax] - lowY[ax]) * ph;
+    g.font = '11px system-ui'; g.lineWidth = 1; g.strokeStyle = 'rgba(128,128,128,.28)'; g.fillStyle = ink;
+    for (let i = 0; i <= 4; i++) {
+      const y = T0 + ph - i / 4 * ph; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
+      g.textAlign = 'right'; g.fillText(fmtN(lowY[0] + (top[0] - lowY[0]) * i / 4, 1) + ' V', L - 4, y + 4);
+      if (sg.some(q => q.ax)) { g.textAlign = 'left'; g.fillText(fmtN(lowY[1] + (top[1] - lowY[1]) * i / 4, top[1] < 5 ? 1 : 0) + ' mA', L + pw + 4, y + 4); }
+    }
+    const stepT = sim.win <= 2 ? 0.5 : sim.win <= 5 ? 1 : sim.win <= 10 ? 2 : sim.win <= 30 ? 5 : 10;
+    for (let t = Math.ceil(t0 / stepT) * stepT; t <= t1 + 1e-9; t += stepT) { const x = X(t); g.beginPath(); g.moveTo(x, T0); g.lineTo(x, T0 + ph); g.stroke(); g.textAlign = 'center'; g.fillText(fmtN(t, stepT < 1 ? 1 : 0) + ' s', x, hh - 6); }
+    g.save(); g.beginPath(); g.rect(L, T0 - 2, pw, ph + 4); g.clip();
+    sg.forEach(q => {
+      g.beginPath(); g.strokeStyle = q.col; g.lineWidth = 2.2; g.setLineDash(q.ax ? [6, 4] : []); let st = false;
+      rows.forEach(rw => { const v = rw.v[q.key]; if (v == null) return; const x = X(rw.t), y = Y(v, q.ax); if (!st) { g.moveTo(x, y); st = true; } else g.lineTo(x, y); });
+      g.stroke();
+    });
+    g.restore(); g.setLineDash([]);
+    // leyenda con el valor actual
+    const last = sim.hist[sim.hist.length - 1]; let lx = L, ly = 12;
+    g.textAlign = 'left'; g.font = 'bold 11px system-ui';
+    sg.forEach(q => {
+      const v = last && last.v[q.key], txt = q.lab + (v != null ? ' = ' + fmtN(v, 2) : ''), tw = g.measureText(txt).width + 22;
+      if (lx + tw > w - 6) { lx = L; ly += 15; }
+      g.strokeStyle = q.col; g.lineWidth = 3; g.setLineDash(q.ax ? [5, 3] : []); g.beginPath(); g.moveTo(lx, ly - 4); g.lineTo(lx + 14, ly - 4); g.stroke(); g.setLineDash([]);
+      g.fillStyle = ink; g.fillText(txt, lx + 18, ly); lx += tw + 8;
+    });
+  }
+
   let au = null;
   function audioSync() {
     const want = simOn() && sim.sound && C.parts.some(p => p.k === 'BUZ' && ((sim.res.parts[p.id] || {}).i > 0.003));
@@ -4799,12 +4867,60 @@ function viewTaller(exId) {
       } else if (au && au.ac.state === 'running') au.ac.suspend();
     } catch (e) { /* ignorar */ }
   }
+  const timeMode = () => sim.on && sim.timeOn && C.parts.some(p => p.k === 'CAP');
+  function calcDt() {
+    let tau = 1e9;
+    C.parts.forEach(p => {
+      if (p.k !== 'CAP' || !A) return;
+      let rm = 1000; const roots = (A.terms[p.id] || []).map(t => t.root);
+      roots.forEach(r => (A.netT.get(r) || []).forEach(t => { if ((t.p.k === 'R' || t.p.k === 'POT' || t.p.k === 'LDR' || t.p.k === 'NTC') && t.p.id !== p.id) rm = Math.min(rm, Math.max(10, +t.p.val || 1000)); }));
+      tau = Math.min(tau, (+p.val || 1) * 1e-6 * rm);
+    });
+    sim.dt = clamp(tau / 8, 2e-4, 4e-3);
+  }
+  function histRow() {
+    const R = sim.res; if (!R || R.short) return;
+    const v = {};
+    C.parts.forEach(p => { const r = R.parts[p.id]; if (!r) return; if (p.k === 'CAP') v['c' + p.id] = r.v; else if (p.k === 'LED') v['l' + p.id] = r.i * 1000; });
+    if (sel && sel.t === 'part') { const p = C.parts.find(q => q.id === sel.id), r = p && R.parts[p.id]; if (r && !['CAP', 'LED'].includes(p.k) && r.v != null) { v['sv' + p.id] = r.v; v['si' + p.id] = Math.abs(r.i) * 1000; } }
+    sim.hist.push({ t: sim.t, v });
+    if (sim.hist.length > 4000) sim.hist.splice(0, 400);
+  }
+  let lastSample = -1;
+  function advance(dtTot) {
+    if (!A || A.short) return;
+    const n = Math.max(1, Math.min(500, Math.ceil(dtTot / sim.dt))), dt = dtTot / n, every = Math.max(sim.dt, sim.win / 600);
+    for (let i = 0; i < n; i++) {
+      sim.res = solveSim(A, { dt, commit: true });
+      if (sim.t - lastSample >= every || lastSample < 0) { histRow(); lastSample = sim.t; }
+    }
+    const nn = simNotes(); sim.notes = nn.out; sim.bad = nn.bad;
+  }
+  function simReset() { sim.t = 0; sim.cv = {}; sim.est = {}; sim.hist = []; lastSample = -1; runSim(); histRow(); }
+  let raf = 0, lastT = 0, lastDraw = 0, lastStat = 0;
+  function loop(ts) {
+    raf = 0;
+    if (!timeMode()) return;
+    const dtr = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
+    if (sim.run && dtr > 0) { try { advance(dtr * sim.speed); } catch (e) { sim.run = false; } audioSync(); }
+    if (ts - lastDraw > 50) {
+      lastDraw = ts; renderBoard(); renderSch();
+      if (ts - lastStat > 250) { lastStat = ts; renderStatus(); }
+      drawGraph(); if (el.tlab) el.tlab.textContent = 't = ' + fmtN(sim.t, sim.t < 10 ? 2 : 1) + ' s';
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function startLoop() { if (!raf && timeMode()) { lastT = 0; raf = requestAnimationFrame(loop); } }
   function runSim() {
     sim.res = null; sim.notes = []; sim.bad = {};
     if (sim.on && A) {
-      try { sim.res = solveSim(A); const n = simNotes(); sim.notes = n.out; sim.bad = n.bad; } catch (e) { sim.res = null; }
+      try {
+        if (timeMode()) { calcDt(); sim.res = solveSim(A, { dt: sim.dt, commit: false }); }
+        else sim.res = solveSim(A);
+        const n = simNotes(); sim.notes = n.out; sim.bad = n.bad;
+      } catch (e) { sim.res = null; }
     }
-    audioSync();
+    audioSync(); startLoop();
   }
 
 
@@ -5681,7 +5797,7 @@ function viewTaller(exId) {
         const open = C.parts.filter(p => p.k === 'BTN' && !sim.pressed[p.id]);
         if (open.length && !C.parts.some(p => ledBr(p))) parts.push(h('span', { class: 'tl-info' }, '👆 Hay pulsadores abiertos (' + open.map(p => p.name).join(', ') + '): pulsa sobre ellos en la protoboard o en el esquema para cerrarlos.'));
         if (sim.res.src > 0.5) parts.push(h('span', { class: 'tl-bad' }, '⚠ La fuente da más de 500 mA: el módulo del kit no aguanta tanto.'));
-        if (C.parts.some(p => p.k === 'CAP')) parts.push(h('span', { class: 'tl-dim' }, 'Los condensadores se toman como cargados (no dejan pasar corriente): esta simulación no muestra la carga ni la descarga.'));
+        if (C.parts.some(p => p.k === 'CAP') && !timeMode()) parts.push(h('span', { class: 'tl-dim' }, 'Los condensadores se toman como cargados (no dejan pasar corriente): esta simulación no muestra la carga ni la descarga.'));
       }
     }
     parts.push(h('span', { class: 'tl-dim' }, C.parts.length + ' componentes · ' + C.wires.length + ' cables' + (A && !A.short ? ' · sin cortocircuitos' : '')));
@@ -5824,6 +5940,7 @@ function viewTaller(exId) {
   }
   function newCircuit(name, data) {
     sim.pressed = {};
+    sim.cv = {}; sim.est = {}; sim.hist = []; sim.t = 0; lastSample = -1;
     msel.clear();
     const id = newCid(); const o = blank(id, name || 'Circuito nuevo');
     if (data) { o.parts = data.parts; o.wires = data.wires; o.sym = data.sym || {}; }
@@ -5834,6 +5951,7 @@ function viewTaller(exId) {
   }
   function loadExample(id) {
     sim.pressed = {};
+    sim.cv = {}; sim.est = {}; sim.hist = []; sim.t = 0; lastSample = -1;
     msel.clear();
     const ex = TALLER_EJ.find(e => e.id === id); if (!ex) return;
     // si ya existe una copia sin tocar de este ejemplo, se reutiliza para no llenar la lista
@@ -5848,6 +5966,7 @@ function viewTaller(exId) {
   }
   function switchTo(id) {
     sim.pressed = {};
+    sim.cv = {}; sim.est = {}; sim.hist = []; sim.t = 0; lastSample = -1;
     msel.clear();
     if (!store.items[id]) return;
     store.cur = id; C = store.items[id]; recountIds();
@@ -6170,7 +6289,7 @@ function viewTaller(exId) {
     tb('sel', 'Mover', '<svg viewBox="-12 -12 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-6,-8L6,2L0,3L3,9L0,10L-3,4L-7,8Z"/></svg>', () => setTool('sel')),
     tb('wire', 'Cable', '<svg viewBox="-12 -12 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M-9,6C-6,-10 6,-10 9,6"/><circle cx="-9" cy="6" r="2" fill="currentColor"/><circle cx="9" cy="6" r="2" fill="currentColor"/></svg>', () => setTool('wire')),
     ...ORDER.map(k => tb(k, KIND[k].n, icon(k), () => setTool('place', k))));
-  const simBtn = btn('', () => { sim.on = !sim.on; saveSim(); recompute(); redraw(true); }, 'sec', 'Enciende la fuente de alimentación y calcula qué LED lucen y qué le pasa a cada componente');
+  const simBtn = btn('', () => { sim.on = !sim.on; if (sim.on) { sim.run = true; simReset(); } saveSim(); recompute(); redraw(true); }, 'sec', 'Enciende la fuente de alimentación y calcula qué LED lucen y qué le pasa a cada componente');
   const volSel = h('select', { 'aria-label': 'Tensión de la fuente', onchange: e => { sim.V = +e.target.value; saveSim(); recompute(); redraw(true); } }, [1.5, 3, 4.5, 5, 6, 9, 12].map(v => h('option', { value: v, selected: v === sim.V }, fmtN(v, 1) + ' V')));
   const rng = (lbl, min, max, val, fn, cls) => { const i = h('input', { type: 'range', min, max, step: 1, value: val, class: 'tl-op', 'aria-label': lbl, oninput: e => { fn(+e.target.value); saveSim(); recompute(); renderBoard(); renderSch(); renderStatus(); } }); return h('label', { class: 'tl-f tl-opl ' + cls }, h('span', null, lbl), i); };
   const lightW = rng('Luz (LDR)', 0, 100, Math.round(sim.light * 100), v => { sim.light = v / 100; }, 'tl-sl');
@@ -6178,7 +6297,15 @@ function viewTaller(exId) {
   const sndW = h('label', { class: 'tl-f tl-opl tl-ss' }, h('input', { type: 'checkbox', checked: sim.sound, onchange: e => { sim.sound = e.target.checked; saveSim(); audioSync(); } }), h('span', null, '🔊 Sonido del zumbador'));
   const vltW = h('label', { class: 'tl-f tl-opl' }, h('input', { type: 'checkbox', checked: sim.volts, onchange: e => { sim.volts = e.target.checked; saveSim(); renderBoard(); renderSch(); } }), h('span', null, 'Voltios en los cables'));
   const simHint = h('span', { class: 'tl-dim tl-sh' }, 'Pulsa un pulsador para cerrarlo · el potenciómetro se gira en sus propiedades · pasa el ratón por un agujero para ver sus voltios.');
-  el.simbar = h('div', { class: 'tl-simbar' }, simBtn, h('label', { class: 'tl-f tl-opl' }, h('span', null, 'Fuente'), volSel), vltW, lightW, tempW, sndW, simHint);
+  const timeW = h('label', { class: 'tl-f tl-opl', title: 'Los condensadores se cargan y descargan poco a poco, como en la placa real' }, h('input', { type: 'checkbox', checked: sim.timeOn, onchange: e => { sim.timeOn = e.target.checked; saveSim(); simReset(); redraw(true); } }), h('span', null, '⏱ Condensadores en tiempo real'));
+  const pauseB = btn('', () => { sim.run = !sim.run; renderSimBar(); }, 'sec', 'Pausa o sigue el tiempo');
+  const resetB = btn('⏮ Descargar y reiniciar', () => { sim.run = true; simReset(); redraw(true); }, 'sec', 'Descarga todos los condensadores y vuelve a t = 0');
+  const mkSel = (lbl, vals, cur, fmt, fn) => h('label', { class: 'tl-f tl-opl' }, h('span', null, lbl), h('select', { 'aria-label': lbl, onchange: e => { fn(+e.target.value); saveSim(); drawGraph(); } }, vals.map(v => h('option', { value: v, selected: v === cur }, fmt(v)))));
+  el.tlab = h('strong', { class: 'tl-ok' }, 't = 0 s');
+  const ctlW = h('div', { class: 'tl-ctl' }, pauseB, resetB, mkSel('Velocidad', [0.1, 0.5, 1, 2, 5, 10], sim.speed, v => '×' + String(v).replace('.', ','), v => { sim.speed = v; }), mkSel('Gráfica', [2, 5, 10, 30, 60], sim.win, v => v + ' s', v => { sim.win = v; }), el.tlab);
+  el.gcv = h('canvas', { class: 'tl-gcv', role: 'img', 'aria-label': 'Gráfica de tensión y corriente en función del tiempo' });
+  el.gbox = h('div', { class: 'tl-gbox hide' }, el.gcv, h('div', { class: 'tl-dim' }, 'Continua = tensión (eje izquierdo, V) · discontinua = corriente (eje derecho, mA). Selecciona otro componente para ver también su tensión y su corriente.'));
+  el.simbar = h('div', { class: 'tl-simbar' }, simBtn, timeW, ctlW, h('label', { class: 'tl-f tl-opl' }, h('span', null, 'Fuente'), volSel), vltW, lightW, tempW, sndW, simHint);
   function renderSimBar() {
     simBtn.textContent = sim.on ? '⏹ Parar simulación' : '▶ Simular';
     el.simbar.classList.toggle('on', sim.on);
@@ -6186,6 +6313,10 @@ function viewTaller(exId) {
     tempW.classList.toggle('hide', !(sim.on && C.parts.some(p => p.k === 'NTC')));
     sndW.classList.toggle('hide', !(sim.on && C.parts.some(p => p.k === 'BUZ')));
     vltW.classList.toggle('hide', !sim.on); simHint.classList.toggle('hide', !sim.on);
+    const hasCap = C.parts.some(p => p.k === 'CAP');
+    timeW.classList.toggle('hide', !(sim.on && hasCap)); ctlW.classList.toggle('hide', !timeMode()); el.gbox.classList.toggle('hide', !timeMode());
+    pauseB.textContent = sim.run ? '⏸ Pausa' : '▶ Seguir';
+    if (timeMode()) { el.tlab.textContent = 't = ' + fmtN(sim.t, sim.t < 10 ? 2 : 1) + ' s'; requestAnimationFrame(drawGraph); }
   }
   el.props = h('div', { class: 'tl-props', 'aria-live': 'polite' });
   el.status = h('div', { class: 'tl-status', 'aria-live': 'polite' });
@@ -6234,16 +6365,16 @@ function viewTaller(exId) {
         h('li', null, 'Con «Cable» pulsa dos agujeros. Los agujeros de una misma columna (a-e o f-j) y los de los raíles ya están unidos por dentro.'),
         h('li', null, 'El esquema de la derecha se dibuja solo. Arrastra los símbolos para ordenarlo; ↻ gira el símbolo seleccionado (tecla R).'),
         h('li', null, 'Todo se guarda solo en este navegador. «Guardar copia» descarga un archivo para llevártelo o pasarlo a otro ordenador.')),
-      h('p', { class: 'small muted' }, 'Atajos: R o doble clic sobre un símbolo del esquema lo gira (Mayús+R al revés) · Supr borra · Esc vuelve a «Mover» · Ctrl+Z deshace · Ctrl+D duplica el componente seleccionado (con su valor) · R gira el símbolo. Los dos raíles + están unidos entre sí (los alimenta el módulo de 5 V), y también los dos −. Con «▶ Simular» alimentas el circuito (de 1,5 a 12 V) y ves qué LED lucen, los voltios de cada cable y avisos si algo se quemaría. Es una simulación en corriente continua: los condensadores no se cargan ni se descargan.')));
+      h('p', { class: 'small muted' }, 'Atajos: R o doble clic sobre un símbolo del esquema lo gira (Mayús+R al revés) · Supr borra · Esc vuelve a «Mover» · Ctrl+Z deshace · Ctrl+D duplica el componente seleccionado (con su valor) · R gira el símbolo. Los dos raíles + están unidos entre sí (los alimenta el módulo de 5 V), y también los dos −. Con «▶ Simular» alimentas el circuito (de 1,5 a 12 V) y ves qué LED lucen, los voltios de cada cable y avisos si algo se quemaría. Es una simulación en corriente continua. Si hay condensadores, se cargan y se descargan en tiempo real (con pausa, velocidad y gráfica); puedes desactivarlo con «Condensadores en tiempo real».')));
 
   const root = h('div', { class: 'tl' },
     h('h1', null, '🛠️ Taller de circuitos'),
     h('p', { class: 'muted' }, 'Monta el circuito en una protoboard grande con símbolos de esquema y mira cómo se dibuja solo el esquema al lado. Aquí también están los circuitos de las prácticas como ejemplos, y puedes simularlos con una fuente de tensión.'),
-    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.simbar, el.props, el.status, h('div', { class: 'row' }, sideBtn, btn3)), help, el.main, el.bom);
+    h('div', { class: 'card tl-tools' }, fileBar, el.pal, el.simbar, el.gbox, el.props, el.status, h('div', { class: 'row' }, sideBtn, btn3)), help, el.main, el.bom);
   applySide(); applyOp();
 
   /* ---------- arranque ---------- */
-  window.__tl = { nets() { const o = []; A.netT.forEach((l) => o.push(l.map(t => t.p.name + '.' + t.name).sort())); return o; }, get C() { return C; }, get tool() { return tool; }, analyze: () => (A = analyze()), redraw: () => { autoLayout(true); redraw(); fitSch(); }, get msel() { return [...msel]; }, get drag() { return drag && JSON.stringify({ t: drag.type, g: !!drag.group, m: drag.moved }); }, get sim() { return sim; }, setSim(on, V) { sim.on = on; if (V) sim.V = V; recompute(); redraw(true); }, notes: () => sim.notes.map(n => n.l + ': ' + n.t), res: () => sim.res && { src: sim.res.src, its: sim.res.its, parts: sim.res.parts } };
+  window.__tl = { nets() { const o = []; A.netT.forEach((l) => o.push(l.map(t => t.p.name + '.' + t.name).sort())); return o; }, get C() { return C; }, get tool() { return tool; }, analyze: () => (A = analyze()), redraw: () => { autoLayout(true); redraw(); fitSch(); }, get msel() { return [...msel]; }, step: (dt, n) => { for (let i = 0; i < n; i++) sim.res = solveSim(A, { dt, commit: true }); simNotes(); return sim.t; }, cv: () => JSON.stringify(sim.cv), reset: () => simReset(), get drag() { return drag && JSON.stringify({ t: drag.type, g: !!drag.group, m: drag.moved }); }, get sim() { return sim; }, setSim(on, V) { sim.on = on; if (V) sim.V = V; recompute(); redraw(true); }, notes: () => sim.notes.map(n => n.l + ': ' + n.t), res: () => sim.res && { src: sim.res.src, its: sim.res.its, parts: sim.res.parts } };
   syncCircuits();
   if (exId) { const ex = TALLER_EJ.find(e => e.id === exId); if (ex) { loadExample(exId); } }
   recompute();
@@ -6252,7 +6383,7 @@ function viewTaller(exId) {
   requestAnimationFrame(() => { fitBoard(); fitSch(); focus3(); render3D(); });
   const onResize = () => { if (autoFitB) fitBoard(); fitSch(); render3D(); };
   window.addEventListener('resize', onResize);
-  onLeave(() => { window.removeEventListener('resize', onResize); if (au) { try { au.o.stop(); au.ac.close(); } catch (e) { /* ignorar */ } au = null; } });
+  onLeave(() => { if (raf) { cancelAnimationFrame(raf); raf = 0; } sim.on = false; window.removeEventListener('resize', onResize); if (au) { try { au.o.stop(); au.ac.close(); } catch (e) { /* ignorar */ } au = null; } });
   return root;
 }
 
